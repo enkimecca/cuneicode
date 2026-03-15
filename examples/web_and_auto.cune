@@ -1,0 +1,62 @@
+--- Web API and Automation Showcase
+--- Demonstrates the Web framework, template engine, and automation toolkit.
+
+inscribe "=== Web & Automation Showcase ==="
+
+--- Template engine
+inscribe "\n--- Template Rendering ---"
+mark template = "Hello {{name}}! You have {{count}} messages."
+mark html = Web.render(template, clay{ name: "Sin", count: 42 })
+inscribe html
+
+--- Conditional templates
+mark report = Web.render(
+  "Status: {% when ok %}All systems operational{% else %}Alert!{% end %}",
+  clay{ ok: true }
+)
+inscribe report
+
+--- Loop templates
+mark list_tmpl = "Items: {% cycle item in items %}[{{item}}] {% end %}"
+mark rendered = Web.render(list_tmpl, clay{ items: ["alpha", "beta", "gamma"] })
+inscribe rendered
+
+--- Response helpers
+mark json_resp = Web.json(clay{ status: "ok", version: "1.2.0" })
+inscribe "\nJSON response: " + str(json_resp.body)
+
+--- Automation: glob pattern matching
+inscribe "\n--- Automation ---"
+mark cune_files = Auto.glob("lib/*.js")
+inscribe "Found " + str(length(cune_files)) + " JS files in lib/"
+
+--- Shell integration
+mark result = Auto.sh("echo Cuneicode v1.2.0")
+inscribe "Shell: " + str(result.output)
+
+--- Task runner
+inscribe "\n--- Task Runner ---"
+mark runner = Auto.tasks()
+runner = Auto.define(runner, "greet", [], scribe() => "hello")
+mark task_result = Auto.run_task(runner, "greet")
+inscribe "Task 'greet': ok=" + str(task_result.ok)
+
+--- File I/O
+inscribe "\n--- File I/O ---"
+inscribe "package.json exists: " + str(Fs.exists("package.json"))
+mark pkg = Json.parse(Fs.read("package.json"))
+inscribe "Package name: " + str(pkg.name)
+inscribe "Package version: " + str(pkg.version)
+
+--- System info
+inscribe "\n--- System Info ---"
+inscribe "Platform: " + str(Os.platform())
+inscribe "Architecture: " + str(Os.arch())
+inscribe "Node version: " + str(Process.cwd())
+
+--- Crypto
+inscribe "\n--- Crypto ---"
+inscribe "SHA-256('cuneicode'): " + str(slice(Crypto.sha256("cuneicode"), 0, 16)) + "..."
+inscribe "UUID: " + str(Crypto.uuid())
+
+inscribe "\n=== All systems operational ==="

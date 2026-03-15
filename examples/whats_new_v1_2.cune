@@ -1,0 +1,113 @@
+--- Cuneicode v1.2 Feature Showcase
+--- Demonstrates concurrency, channels, doc comments, exact trig, and more
+
+--- ═══════════════════════════════════════════════════════
+--- § 1. CONCURRENCY — Channels & Async Chisels
+--- ═══════════════════════════════════════════════════════
+
+--- Produces values into a buffered channel
+--- @param ch: The output channel
+--- @param count: How many values to produce
+async chisel producer(ch, count: num) {
+  cycle i from 1 to count {
+    ch <~ i * i
+  }
+}
+
+--- Consumes all values from a channel and sums them
+--- @param ch: The input channel
+--- @param count: How many values to consume
+--- @returns The sum of all received values
+async chisel consumer(ch, count: num) -> num {
+  mark total = 0
+  cycle i from 1 to count {
+    mark v = <~ ch
+    total = total + v
+  }
+  give total
+}
+
+-- Demo: producer sends squares 1..5 through a channel
+mark ch = channel(10)
+producer(ch, 5)
+mark sum = consumer(ch, 5)
+inscribe "Sum of squares 1² + 2² + 3² + 4² + 5² = {sum}"
+
+--- ═══════════════════════════════════════════════════════
+--- § 2. EXACT TRIGONOMETRY — Zero floating-point drift
+--- ═══════════════════════════════════════════════════════
+
+--- The v1.2 exact trig table guarantees rational results
+--- at common π multiples. Critical for quantum gate composition.
+
+inscribe "sin(0) == 0 exactly: {sin(0) == 0}"
+inscribe "cos(0) == 1 exactly: {cos(0) == 1}"
+inscribe "sin(π) == 0 exactly: {sin(Sacred.PI) == 0}"
+inscribe "cos(π) == -1 exactly: {cos(Sacred.PI) == -1}"
+inscribe "sin(π/2) == 1 exactly: {sin(Sacred.PI / 2) == 1}"
+inscribe "cos(π/2) == 0 exactly: {cos(Sacred.PI / 2) == 0}"
+inscribe "sin(π/6) == 1/2 exactly: {sin(Sacred.PI / 6) == 0.5}"
+
+--- Verify: two trig operations compose without drift
+mark angle = Sacred.PI / 2
+mark identity_check = sin(angle) * sin(angle) + cos(angle) * cos(angle)
+inscribe "sin²(π/2) + cos²(π/2) = {identity_check} (exact 1)"
+
+--- ═══════════════════════════════════════════════════════
+--- § 3. SMART NUMBER DISPLAY
+--- ═══════════════════════════════════════════════════════
+
+inscribe "Sacred.PI displays as: {Sacred.PI}"
+inscribe "Full precision via exact(): {exact(Sacred.PI)}"
+inscribe "Terminating decimals still clean: {0.5 + 0.25}"
+
+--- ═══════════════════════════════════════════════════════
+--- § 4. ENHANCED ERROR HANDLING
+--- ═══════════════════════════════════════════════════════
+
+--- Stack overflow is now caught as Anu-tier Dingir error
+chisel infinite_recurse(n) {
+  give infinite_recurse(n + 1)
+}
+
+attempt {
+  infinite_recurse(0)
+} shatter e {
+  inscribe "Stack overflow caught: {e.message}"
+}
+
+--- Engrave variants are accessible at top level
+engrave Option {
+  Some(value: num)
+  None_val
+}
+
+mark x = Some(42)
+inscribe "Option.Some(42).value = {x.value}"
+
+--- ═══════════════════════════════════════════════════════
+--- § 5. CHAINED CALLS — compose(f, g)(x)
+--- ═══════════════════════════════════════════════════════
+
+chisel compose(f, g) {
+  give scribe(x) => f(g(x))
+}
+chisel double(x) { give x * 2 }
+chisel increment(x) { give x + 1 }
+
+mark transform = compose(increment, double)
+inscribe "compose(inc, dbl)(5) = {transform(5)}"
+
+--- ═══════════════════════════════════════════════════════
+--- § 6. QUANTUM + EXACT ARITHMETIC
+--- ═══════════════════════════════════════════════════════
+
+--- The Hadamard gate squared equals identity — exactly
+mark H = Std.Quantum.H()
+mark HH = Std.Quantum.matmul(H, H)
+inscribe "H² = I (exact): {Std.Quantum.is_identity(HH)}"
+
+--- ═══════════════════════════════════════════════════════
+
+inscribe ""
+inscribe "𒀭 Cuneicode v1.2.0 — all features operational"

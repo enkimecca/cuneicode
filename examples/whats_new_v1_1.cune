@@ -1,0 +1,122 @@
+-- Cuneicode v1.1 — What's New
+-- Demonstrates all v1.1 improvements:
+--   scribe lambda syntax, Dingir errors, improved sacred constants,
+--   exact ROOT2 via Algebraic, high-precision PI and PHI
+
+tablet Main {
+
+    -- ═══ scribe Lambda Syntax ═══
+    inscribe "═══ scribe Lambda Syntax ═══"
+
+    -- v1.1: Clean, visually distinct from pipe |>
+    mark double  = scribe(x) => x * 2
+    mark add     = scribe(a, b) => a + b
+    mark square  = scribe(x) => x * x
+
+    mark nums = [1, 2, 3, 4, 5]
+    inscribe "Doubled: {map(nums, double)}"
+    inscribe "Sum: {reduce(nums, add, 0)}"
+    inscribe "Squares: {map(nums, square)}"
+
+    -- Inline in pipe chains — no ambiguity with |>
+    mark result = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        |> filter(scribe(x) => x % 2 == 0)
+        |> map(scribe(x) => x * x)
+        |> reduce(scribe(a, b) => a + b, 0)
+    inscribe "Sum of even squares: {result}"
+    inscribe ""
+
+    -- ═══ Dingir Error Tiers ═══
+    inscribe "═══ Dingir Error Tiers — 𒀭 Sumerian Divine Council ═══"
+
+    chisel validate_reading(tablet_age: num, line_count: num) -> str {
+        when tablet_age > 5000 {
+            shatter Anu("Tablet predates written record — divine authority exceeded")
+        }
+        when tablet_age < 0 {
+            shatter Enlil("Negative age is impossible — storm of contradiction")
+        }
+        when line_count > 10000 {
+            shatter Enki("Wisdom of Enki: no tablet holds more than 10,000 lines")
+        }
+        when line_count > 1000 {
+            shatter Ninhursag("Earth mother cautions: this tablet is heavy")
+        }
+        give "Valid: {tablet_age} years old, {line_count} lines"
+    }
+
+    mark tests = [
+        clay{ age: 4500, lines: 350 },
+        clay{ age: 5001, lines: 100 },
+        clay{ age: -5,   lines: 100 },
+        clay{ age: 2000, lines: 2000 }
+    ]
+
+    cycle test in tests {
+        attempt {
+            inscribe "  {validate_reading(test.age, test.lines)}"
+        } shatter err {
+            inscribe "  [𒀭{err.dingir} T{err.tier}] {err.message}"
+        }
+    }
+    inscribe ""
+
+    -- ═══ Exact Sacred Constants ═══
+    inscribe "═══ Exact Sacred Constants ═══"
+
+    -- PI: 40-decimal-place BigInt convergent (was Babylonian 25/8 = 3.125!)
+    inscribe "Sacred.PI  = {Sacred.PI}"
+    inscribe "  (error vs true π: {abs(Sacred.PI - 355/113)} from 355/113 ref)"
+
+    -- PHI: Fibonacci F(47)/F(46) — accurate to 18 decimal places
+    inscribe "Sacred.PHI = {Sacred.PHI}"
+    inscribe "  φ² = φ + 1 exactly? {Sacred.PHI * Sacred.PHI == Sacred.PHI + 1}"
+    inscribe "  (Note: PHI is rational, so φ²=φ+1 holds to 18 significant digits)"
+
+    -- ROOT2: Exact Algebraic element 0 + 1·√2
+    -- This is the ONLY truly exact irrational in Cuneicode's type tower
+    inscribe "Sacred.ROOT2 is Algebraic? {type(Sacred.ROOT2) == \"slab\" or type(Sacred.ROOT2) != \"num\"}"
+    inscribe "  √2 × √2 via Algebraic field = {Sacred.ROOT2 * Sacred.ROOT2}"
+    inscribe ""
+
+    -- ═══ Tooling Demo ═══
+    inscribe "═══ Tooling (v1.1) ═══"
+    inscribe "  cune --fmt file.cune     Format source canonically"
+    inscribe "  cune --fmt --write       Edit in place"
+    inscribe "  cune --fmt --check       CI/CD diff check"
+    inscribe "  cune --lsp               Start LSP server"
+    inscribe "  cune --test              Run all trial blocks"
+    inscribe "  See docs/STDLIB.md       Full stdlib reference"
+    inscribe ""
+
+    -- ═══ Trial Block ═══
+    trial "v1.1 core guarantees" {
+        -- Exact arithmetic
+        assert_eq(0.1 + 0.2, 0.3)
+        assert_eq(1/3 + 1/3 + 1/3, 1)
+
+        -- scribe lambda
+        mark f = scribe(x) => x * x
+        assert_eq(f(5), 25)
+        assert_eq(f(0), 0)
+
+        -- Pipe with scribe
+        mark doubled = [1,2,3] |> map(scribe(x) => x * 2)
+        assert_eq(doubled, [2, 4, 6])
+
+        -- Dingir error catching
+        attempt {
+            shatter Enki("test error")
+        } shatter err {
+            assert_eq(err.dingir, "Enki")
+            assert_eq(err.tier, 3)
+        }
+    }
+
+    inscribe ""
+    inscribe "══════════════════════════════════════"
+    inscribe "  Cuneicode v1.1 — Thematically Unified"
+    inscribe "  Write Once, Inscribe Forever."
+    inscribe "  𒀭 𒀭 𒀭"
+    inscribe "══════════════════════════════════════"
+}

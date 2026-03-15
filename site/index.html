@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cuneicode — The language where 0.1 + 0.2 == 0.3</title>
+<meta name="description" content="Exact rational arithmetic. Quantum computing stdlib. 584 tests. 42 modules. Write Once, Inscribe Forever.">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0a0a0f;--surface:#12121a;--gold:#d4a843;--gold-dim:#8b7232;--teal:#1de9b6;--text:#e0ddd5;--text-dim:#7a7870;--text-bright:#fff;--accent:#c77dff;--font-display:'Syne',sans-serif;--font-mono:'JetBrains Mono',monospace}
+html{scroll-behavior:smooth}body{background:var(--bg);color:var(--text);font-family:var(--font-mono);line-height:1.7;overflow-x:hidden}
+a{color:var(--teal);text-decoration:none}a:hover{color:var(--gold)}
+.c{max-width:900px;margin:0 auto;padding:0 24px}
+.hero{padding:120px 0 80px;position:relative}.hero::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle at 30% 40%,rgba(29,233,182,0.03) 0%,transparent 50%),radial-gradient(circle at 70% 60%,rgba(199,125,255,0.02) 0%,transparent 50%);pointer-events:none}
+h1{font-family:var(--font-display);font-size:clamp(36px,6vw,56px);font-weight:800;color:var(--text-bright);line-height:1.1;margin-bottom:16px;letter-spacing:-1px}h1 span{color:var(--teal)}
+.sub{font-size:16px;color:var(--text-dim);max-width:560px;margin-bottom:40px}.sub em{color:var(--gold);font-style:normal}
+.proof{background:var(--surface);border:1px solid rgba(212,168,67,0.15);border-radius:8px;padding:24px;margin-bottom:48px;position:relative;font-size:14px;line-height:1.8}
+.proof::before{content:'PROOF';position:absolute;top:-10px;left:16px;background:var(--bg);padding:0 8px;font-size:10px;letter-spacing:2px;color:var(--gold-dim)}
+.cm{color:var(--text-dim)}.kw{color:var(--accent)}.st{color:var(--teal)}.nm{color:var(--gold)}.bl{color:#1de9b6;font-weight:700}
+.inst{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:48px}
+.cmd{background:var(--surface);border:1px solid rgba(255,255,255,0.08);border-radius:6px;padding:10px 20px;font-family:var(--font-mono);font-size:14px;color:var(--teal);cursor:pointer}.cmd::before{content:'$ ';color:var(--text-dim)}.cmd:hover{border-color:var(--teal)}
+.btn{display:inline-block;padding:10px 24px;border-radius:6px;font-family:var(--font-mono);font-size:13px;font-weight:500;border:1px solid rgba(255,255,255,0.15);color:var(--text)}.btn:hover{border-color:var(--teal);color:var(--teal)}
+.btn-p{background:var(--teal);color:var(--bg);border:none}.btn-p:hover{background:var(--gold)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:12px;margin:48px 0}
+.st-n{font-family:var(--font-display);font-size:28px;font-weight:700;color:var(--teal);text-align:center}
+.st-l{font-size:10px;color:var(--text-dim);letter-spacing:1px;text-align:center;margin-top:4px}
+.stat{background:var(--surface);border-radius:8px;padding:14px;border:1px solid rgba(255,255,255,0.04)}
+section{padding:64px 0;border-top:1px solid rgba(255,255,255,0.04)}
+h2{font-family:var(--font-display);font-size:28px;font-weight:700;color:var(--text-bright);margin-bottom:8px}h2 span{color:var(--gold)}
+.ss{color:var(--text-dim);font-size:13px;margin-bottom:32px}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.f{background:var(--surface);border-radius:8px;padding:18px;border:1px solid rgba(255,255,255,0.04)}.f:hover{border-color:rgba(29,233,182,0.2)}
+.ft{font-family:var(--font-display);font-weight:600;font-size:15px;color:var(--text-bright);margin-bottom:6px}
+.fd{font-size:12px;color:var(--text-dim);line-height:1.6}
+.tag{display:inline-block;font-size:9px;padding:2px 6px;border-radius:3px;margin-top:8px;letter-spacing:1px}
+.t10{background:rgba(29,233,182,0.1);color:var(--teal)}.t9{background:rgba(212,168,67,0.1);color:var(--gold)}
+.ng{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.ns{background:var(--surface);border-radius:6px;padding:10px 14px;font-size:12px;border:1px solid rgba(255,255,255,0.04)}
+.nn{color:var(--teal);font-weight:500}.nd{color:var(--text-dim);font-size:11px}
+.cta{text-align:center;padding:80px 0}.cta-l{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:24px}
+footer{padding:32px 0;border-top:1px solid rgba(255,255,255,0.04);text-align:center;font-size:11px;color:var(--text-dim)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}.hero,.stats,.fg,.proof{animation:fadeUp .6s ease-out}
+</style>
+</head>
+<body>
+<div class="c">
+<div class="hero">
+<span style="font-size:48px;display:block;opacity:.6;margin-bottom:16px">&#x12000;</span>
+<h1>The language where<br><span>0.1 + 0.2 == 0.3</span></h1>
+<p class="sub">Exact rational arithmetic. Quantum computing stdlib. Mesopotamian-themed syntax. <em>584 tests. 42 modules. 22K LOC.</em></p>
+<div class="inst">
+<div class="cmd" onclick="navigator.clipboard.writeText('npm install -g cuneicode')">npm install -g cuneicode</div>
+<a href="https://github.com/sinchancybersecurity/cuneicode" class="btn">GitHub</a>
+</div>
+<div class="proof">
+<span class="cm">-- Every number is an exact rational</span><br>
+<span class="kw">inscribe</span> <span class="nm">0.1</span> + <span class="nm">0.2</span> == <span class="nm">0.3</span> &nbsp;<span class="cm">-- </span><span class="bl">true</span><br>
+<span class="kw">inscribe</span> <span class="nm">1/3</span> + <span class="nm">1/3</span> + <span class="nm">1/3</span> == <span class="nm">1</span> &nbsp;<span class="cm">-- </span><span class="bl">true</span><br><br>
+<span class="cm">-- Quantum gates compose without drift</span><br>
+<span class="kw">inscribe</span> slab_eq(slab_mul(Quantum.H, Quantum.H), slab_identity(<span class="nm">2</span>)) &nbsp;<span class="cm">-- </span><span class="bl">true</span><br><br>
+<span class="cm">-- Linear regression is exact</span><br>
+<span class="kw">inscribe</span> DataSci.linreg([<span class="nm">1</span>,<span class="nm">2</span>,<span class="nm">3</span>,<span class="nm">4</span>,<span class="nm">5</span>],[<span class="nm">2</span>,<span class="nm">4</span>,<span class="nm">6</span>,<span class="nm">8</span>,<span class="nm">10</span>]).slope &nbsp;<span class="cm">-- </span><span class="st">2</span>
+</div></div>
+<div class="stats">
+<div class="stat"><div class="st-n">584</div><div class="st-l">TESTS</div></div>
+<div class="stat"><div class="st-n">38</div><div class="st-l">MODULES</div></div>
+<div class="stat"><div class="st-n">232</div><div class="st-l">BUILTINS</div></div>
+<div class="stat"><div class="st-n">18</div><div class="st-l">NAMESPACES</div></div>
+<div class="stat"><div class="st-n">22K</div><div class="st-l">LOC</div></div>
+<div class="stat"><div class="st-n">0</div><div class="st-l">FAILURES</div></div>
+</div>
+<section id="features">
+<h2>Why <span>Cuneicode</span></h2>
+<p class="ss">Every domain library inherits exact arithmetic for free.</p>
+<div class="fg">
+<div class="f"><div class="ft">Exact arithmetic</div><div class="fd">Every number is a rational. BigInt overflow safe. 0xFF/0b/0o literals.</div><span class="tag t10">10/10</span></div>
+<div class="f"><div class="ft">Quantum simulator</div><div class="fd">Exact Q(sqrt 2). Stabilizer. Density. VQE. Fidelity. QASM.</div><span class="tag t10">10/10</span></div>
+<div class="f"><div class="ft">DataFrame</div><div class="fd">Merge, rename, apply, sample. Exact linreg. Covariance.</div><span class="tag t10">10/10</span></div>
+<div class="f"><div class="ft">Systems</div><div class="fd">CRC32. Bit fields. Struct pack/unpack. Endian swap.</div><span class="tag t10">10/10</span></div>
+<div class="f"><div class="ft">Crypto verification</div><div class="fd">Exact modpow. EC ops. secp256k1/P-256/Ed25519. Shamir.</div><span class="tag t9">9/10</span></div>
+<div class="f"><div class="ft">Python interop</div><div class="fd">eval, exec, call, import. Jupyter kernel. Bidirectional.</div><span class="tag t9">9/10</span></div>
+<div class="f"><div class="ft">Web framework</div><div class="fd">HTTP. Routing. Templates. Middleware. CORS. Sessions.</div><span class="tag t9">9/10</span></div>
+<div class="f"><div class="ft">Quality infra</div><div class="fd">Property testing. Fuzzer. Profiler. Test runner --watch.</div><span class="tag t9">9/10</span></div>
+</div></section>
+<div class="cta">
+<h2>Write Once, <span>Inscribe Forever</span></h2>
+<p class="ss">Start building with exact arithmetic.</p>
+<div class="cta-l">
+<a href="https://github.com/sinchancybersecurity/cuneicode" class="btn btn-p">GitHub</a>
+<a href="https://www.npmjs.com/package/cuneicode" class="btn">npm</a>
+<a href="https://github.com/sinchancybersecurity/cuneicode/blob/main/docs/SPEC.md" class="btn">Spec</a>
+</div></div></div>
+<footer><div class="c"><p>Cuneicode v2.0.0 — <a href="https://github.com/sinchancybersecurity/cuneicode">MIT</a> — <a href="https://sinchancybersecurity.com">Sinchan Cybersecurity</a></p></div></footer>
+</body></html>

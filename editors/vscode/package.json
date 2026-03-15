@@ -1,0 +1,37 @@
+{
+  "name": "cuneicode",
+  "displayName": "Cuneicode",
+  "description": "Language support for Cuneicode — exact rational arithmetic, quantum computing stdlib, Mesopotamian-themed syntax",
+  "version": "1.2.0",
+  "publisher": "sinchancybersecurity",
+  "engines": { "vscode": "^1.75.0" },
+  "categories": ["Programming Languages", "Linters", "Formatters"],
+  "activationEvents": ["onLanguage:cuneicode"],
+  "main": "./extension.js",
+  "icon": "icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sinchancybersecurity/cuneicode"
+  },
+  "contributes": {
+    "languages": [{
+      "id": "cuneicode",
+      "aliases": ["Cuneicode", "cune"],
+      "extensions": [".cune"],
+      "configuration": "./language-configuration.json"
+    }],
+    "grammars": [{
+      "language": "cuneicode",
+      "scopeName": "source.cuneicode",
+      "path": "./syntaxes/cuneicode.tmLanguage.json"
+    }],
+    "commands": [
+      { "command": "cuneicode.runFile", "title": "Cuneicode: Run Current File" },
+      { "command": "cuneicode.formatFile", "title": "Cuneicode: Format File" },
+      { "command": "cuneicode.typecheck", "title": "Cuneicode: Type Check" }
+    ],
+    "keybindings": [
+      { "command": "cuneicode.runFile", "key": "ctrl+shift+r", "when": "editorLangId == cuneicode" }
+    ]
+  }
+}

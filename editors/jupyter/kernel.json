@@ -1,0 +1,8 @@
+{
+  "argv": ["node", "{resource_dir}/kernel.js", "--cli"],
+  "display_name": "Cuneicode",
+  "language": "cuneicode",
+  "metadata": {
+    "debugger": false
+  }
+}

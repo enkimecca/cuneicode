@@ -1,0 +1,45 @@
+--- Set Operations and Functional Programming
+--- Demonstrates: Set type, partial application, compose, format
+
+inscribe "=== Set Algebra ==="
+mark primes = set_new([2, 3, 5, 7, 11, 13])
+mark evens = set_new([2, 4, 6, 8, 10, 12])
+
+inscribe format("Primes: {0}", set_to_reed(primes))
+inscribe format("Evens: {0}", set_to_reed(evens))
+inscribe format("Union: {0}", set_to_reed(set_union(primes, evens)))
+inscribe format("Intersect: {0}", set_to_reed(set_intersect(primes, evens)))
+inscribe format("Primes - Evens: {0}", set_to_reed(set_diff(primes, evens)))
+
+inscribe "\n=== Partial Application ==="
+chisel add(a, b) { give a + b }
+chisel mul(a, b) { give a * b }
+
+mark add10 = partial(add, 10)
+mark double = partial(mul, 2)
+mark triple = partial(mul, 3)
+
+inscribe format("add10(5) = {0}", add10(5))
+inscribe format("double(7) = {0}", double(7))
+inscribe format("triple(4) = {0}", triple(4))
+
+inscribe "\n=== Function Composition ==="
+chisel inc(x) { give x + 1 }
+chisel square(x) { give x * x }
+
+mark inc_then_square = compose(square, inc)
+mark square_then_inc = compose(inc, square)
+
+inscribe format("inc_then_square(4) = (4+1)² = {0}", inc_then_square(4))
+inscribe format("square_then_inc(4) = 4²+1 = {0}", square_then_inc(4))
+
+inscribe "\n=== Lazy Pipeline ==="
+mark result = collect(
+  lazy_take(
+    lazy_map(
+      lazy_filter(lazy_range(1, 1000, 1), scribe(x) => x % 3 == 0),
+      scribe(x) => x * x
+    ), 6
+  )
+)
+inscribe format("First 6 squares of multiples of 3: {0}", result)

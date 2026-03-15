@@ -1,0 +1,47 @@
+{
+  "name": "cuneicode",
+  "version": "2.0.0",
+  "description": "A programming language with exact rational arithmetic, quantum computing stdlib, and Mesopotamian-themed syntax. Write Once, Inscribe Forever.",
+  "main": "lib/index.js",
+  "bin": {
+    "cuneicode": "./bin/cune.js",
+    "cune": "./bin/cune.js"
+  },
+  "scripts": {
+    "test": "node test/run.js && node test/test_quantum.js && node test/test_rational.js && node test/test_typechecker.js && node test/test_v12.js",
+    "test:core": "node test/run.js",
+    "test:quantum": "node test/test_quantum.js",
+    "test:rational": "node test/test_rational.js",
+    "test:types": "node test/test_typechecker.js",
+    "test:extended": "node test/test_v12.js",
+    "bench": "node -e \"require('./lib/benchmark').runBenchmarks()\"",
+    "bench:compare": "node -e \"require('./lib/benchmark').runBenchmarks(true)\"",
+    "repl": "node bin/cune.js",
+    "fmt": "node bin/cunefmt.js",
+    "lsp": "node bin/cune-lsp.js --stdio",
+    "typecheck": "node bin/cune.js --typecheck",
+    "registry": "node bin/cune.js registry",
+    "postinstall": "node tools/postinstall.js",
+    "prepublishOnly": "npm test"
+  },
+  "keywords": [
+    "programming-language", "interpreter", "jit", "quantum-computing",
+    "exact-arithmetic", "cuneicode", "rational-numbers", "bigint",
+    "type-inference", "lsp", "mesopotamian", "crypto-verification",
+    "dataframe", "web-framework", "embedding-api"
+  ],
+  "author": "Sinchan Cybersecurity <sinchan@sinchancybersecurity.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sinchancybersecurity/cuneicode"
+  },
+  "homepage": "https://cuneicode.dev",
+  "engines": {
+    "node": ">=16.0.0"
+  },
+  "files": [
+    "bin/", "lib/", "bootstrap/", "docs/", "examples/", "test/", "README.md", "LICENSE"
+  ],
+  "preferGlobal": true
+}

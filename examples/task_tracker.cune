@@ -1,0 +1,85 @@
+--- Task Tracker — Full-stack Cuneicode Application
+--- Demonstrates: Web server, templates, file I/O, JSON, clay objects
+
+inscribe "=== Task Tracker Demo ==="
+
+--- In-memory task store
+mark tasks = []
+mark next_id = 1
+
+--- Add some tasks
+chisel add_task(title, priority) {
+  mark task = clay{
+    id: next_id,
+    title: title,
+    priority: priority,
+    done: false,
+    created: Time.now()
+  }
+  tasks = push(tasks, task)
+  next_id = next_id + 1
+  give task
+}
+
+chisel complete_task(id) {
+  tasks = map(tasks, scribe(t) => clay{
+    id: t.id,
+    title: t.title,
+    priority: t.priority,
+    done: t.id == id or t.done,
+    created: t.created
+  })
+}
+
+chisel pending_tasks() {
+  give filter(tasks, scribe(t) => not t.done)
+}
+
+chisel task_summary() {
+  mark total = length(tasks)
+  mark done = length(filter(tasks, scribe(t) => t.done))
+  mark pending = total - done
+  give clay{ total: total, done: done, pending: pending }
+}
+
+--- Add sample tasks
+add_task("Verify quantum circuit", 1)
+add_task("Run financial proof", 2)
+add_task("Deploy API server", 1)
+add_task("Write blog post", 3)
+add_task("Update landing page", 2)
+
+--- Complete some
+complete_task(1)
+complete_task(3)
+
+--- Report
+mark summary = task_summary()
+inscribe "Total tasks: " + str(summary.total)
+inscribe "Completed: " + str(summary.done)
+inscribe "Pending: " + str(summary.pending)
+
+--- Show pending tasks
+inscribe "\nPending tasks:"
+mark pending = pending_tasks()
+cycle t in pending {
+  inscribe "  [" + str(t.priority) + "] " + t.title
+}
+
+--- Sort by priority
+mark sorted = sort_by(pending, scribe(t) => t.priority)
+inscribe "\nBy priority:"
+cycle t in sorted {
+  inscribe "  [P" + str(t.priority) + "] " + t.title
+}
+
+--- Render as HTML template
+mark template = "<h1>Task Tracker</h1><p>{{done}}/{{total}} completed</p>"
+mark html = Web.render(template, clay{ done: summary.done, total: summary.total })
+inscribe "\nRendered HTML: " + html
+
+--- Export as JSON
+inscribe "\nJSON export:"
+inscribe to_json(tasks, 2)
+
+inscribe "\n=== All arithmetic is exact. All comparisons are exact. ==="

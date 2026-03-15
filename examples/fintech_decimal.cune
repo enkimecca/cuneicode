@@ -1,0 +1,34 @@
+--- FinTech Calculations with Exact Decimal Arithmetic
+--- No floating-point drift. Currency-safe operations.
+
+inscribe "=== FinTech Decimal Arithmetic ==="
+
+--- Create currency values
+mark price = Decimal.new("19.99", 2)
+mark quantity = Decimal.new("3", 2)
+
+--- Exact multiplication
+mark subtotal = Decimal.mul(price, quantity)
+inscribe "Subtotal: " + str(Decimal.to_currency(subtotal, "$"))
+
+--- Tax calculation (8.25%)
+mark tax_rate = Decimal.new("0.0825", 4)
+mark tax = Decimal.mul(subtotal, tax_rate)
+mark tax_rounded = Decimal.round(tax, 2)
+inscribe "Tax (8.25%): " + str(Decimal.to_currency(tax_rounded, "$"))
+
+--- Total
+mark total = Decimal.add(subtotal, tax_rounded)
+inscribe "Total: " + str(Decimal.to_currency(total, "$"))
+
+--- Verify: no drift
+inscribe "\n=== Drift Test ==="
+mark tenth = Decimal.new("0.10", 2)
+mark sum = Decimal.zero(2)
+cycle i from 1 to 10 {
+  sum = Decimal.add(sum, tenth)
+}
+inscribe "0.10 * 10 = " + str(Decimal.to_currency(sum, "$"))
+inscribe "Equals $1.00? " + str(Decimal.eq(sum, Decimal.new("1.00", 2)))
+
+inscribe "\n=== All calculations exact. No IEEE 754 drift. ==="

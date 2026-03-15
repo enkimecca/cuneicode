@@ -1,0 +1,9 @@
+-- Hello World in Cuneicode
+-- The most basic inscription
+
+tablet Main {
+    mark name = "Gilgamesh"
+    inscribe "Greetings, {name}!"
+    inscribe "Welcome to the land between two rivers."
+    inscribe "PHI = {Sacred.PHI}"
+}

@@ -1,0 +1,80 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Cuneicode — Pricing</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}body{background:#0a0a0f;color:#e0ddd5;font-family:'JetBrains Mono',monospace;line-height:1.7}
+a{color:#1de9b6;text-decoration:none}a:hover{color:#d4a843}
+.c{max-width:900px;margin:0 auto;padding:0 24px}
+h1{font-family:'Syne',sans-serif;font-size:36px;font-weight:800;color:#fff;text-align:center;padding:80px 0 8px}
+h1 span{color:#1de9b6}
+.sub{text-align:center;color:#7a7870;font-size:14px;margin-bottom:48px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-bottom:64px}
+.card{background:#12121a;border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:28px;position:relative;transition:border-color .3s}
+.card:hover{border-color:rgba(29,233,182,0.3)}
+.card.pop{border-color:rgba(29,233,182,0.4);box-shadow:0 0 30px rgba(29,233,182,0.05)}
+.card.pop::before{content:'POPULAR';position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:#1de9b6;color:#0a0a0f;font-size:9px;font-weight:700;padding:2px 10px;border-radius:4px;letter-spacing:1px}
+.tier{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:#fff;margin-bottom:4px}
+.price{font-size:32px;font-weight:700;color:#1de9b6;margin:8px 0}
+.price span{font-size:14px;color:#7a7870;font-weight:400}
+.limit{font-size:12px;color:#7a7870;margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,0.06)}
+.feat{font-size:12px;color:#e0ddd5;padding:4px 0}
+.feat::before{content:'✓ ';color:#1de9b6}
+.btn{display:block;margin-top:20px;padding:10px;border-radius:6px;text-align:center;font-size:13px;font-weight:500;font-family:'JetBrains Mono',monospace;transition:all .2s}
+.btn-g{background:#1de9b6;color:#0a0a0f}.btn-g:hover{background:#d4a843}
+.btn-o{border:1px solid rgba(255,255,255,0.15);color:#e0ddd5}.btn-o:hover{border-color:#1de9b6;color:#1de9b6}
+.faq{margin-bottom:64px}
+.faq h2{font-family:'Syne',sans-serif;font-size:24px;font-weight:700;color:#fff;margin-bottom:24px}
+.q{background:#12121a;border-radius:8px;padding:16px;margin-bottom:8px;border:1px solid rgba(255,255,255,0.04)}
+.q-t{font-size:13px;font-weight:500;color:#fff;margin-bottom:4px}
+.q-a{font-size:11px;color:#7a7870;line-height:1.6}
+footer{padding:32px 0;border-top:1px solid rgba(255,255,255,0.04);text-align:center;font-size:11px;color:#7a7870}
+</style></head><body>
+<div class="c">
+<h1>Verification <span>API</span> pricing</h1>
+<p class="sub">Exact arithmetic verification. No floating-point drift. Every result mathematically proven.</p>
+<div class="grid">
+<div class="card">
+<div class="tier">Free</div>
+<div class="price">$0<span>/month</span></div>
+<div class="limit">100 verifications per day</div>
+<div class="feat">All 7 endpoints</div>
+<div class="feat">Exact rational results</div>
+<div class="feat">Quantum gate verification</div>
+<div class="feat">Community support</div>
+<div class="feat">JSON response format</div>
+<a href="https://cuneicode-api.fly.dev/api-key" class="btn btn-o">Get free API key</a>
+</div>
+<div class="card pop">
+<div class="tier">Pro</div>
+<div class="price">$49<span>/month</span></div>
+<div class="limit">10,000 verifications per day</div>
+<div class="feat">Everything in Free</div>
+<div class="feat">Batch API (/verify/batch)</div>
+<div class="feat">Financial calculation endpoint</div>
+<div class="feat">Priority support</div>
+<div class="feat">Rate limit headers</div>
+<div class="feat">Usage analytics dashboard</div>
+<a href="https://cuneicode-api.fly.dev/billing/checkout" class="btn btn-g">Start Pro trial</a>
+</div>
+<div class="card">
+<div class="tier">Enterprise</div>
+<div class="price">$499<span>/month</span></div>
+<div class="limit">Unlimited verifications</div>
+<div class="feat">Everything in Pro</div>
+<div class="feat">SLA (99.9% uptime)</div>
+<div class="feat">On-premises deployment</div>
+<div class="feat">Audit log access</div>
+<div class="feat">Dedicated support engineer</div>
+<div class="feat">Custom compliance reports</div>
+<a href="mailto:sinchan@sinchancybersecurity.com" class="btn btn-o">Contact sales</a>
+</div>
+</div>
+<div class="faq">
+<h2>FAQ</h2>
+<div class="q"><div class="q-t">What is a "verification"?</div><div class="q-a">One API call to any endpoint (/verify, /compare, /quantum/verify, etc.). Batch requests count as one call per expression in the batch.</div></div>
+<div class="q"><div class="q-t">How is this different from Python's fractions module?</div><div class="q-a">Every Cuneicode computation is exact by default — not just numbers you explicitly wrap in Fraction(). The entire quantum simulator, DataFrame library, and crypto suite inherit exactness for free.</div></div>
+<div class="q"><div class="q-t">Can I self-host?</div><div class="q-a">Yes. The Docker image runs anywhere. Enterprise includes on-prem support. Free/Pro use our hosted API at cuneicode-api.fly.dev.</div></div>
+<div class="q"><div class="q-t">What about latency?</div><div class="q-a">Simple verifications (0.1+0.2==0.3) complete in 1-3ms. Complex quantum circuits take 10-50ms. Batch operations run in parallel.</div></div>
+</div>
+</div>
+<footer><div class="c">Cuneicode v2.0.0 — <a href="/">Home</a> · <a href="https://github.com/sinchancybersecurity/cuneicode">GitHub</a> · <a href="mailto:sinchan@sinchancybersecurity.com">Contact</a></div></footer>
+</body></html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Cuneicode Playground</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}body{background:#0a0a0f;color:#e0ddd5;font-family:'JetBrains Mono',monospace;height:100vh;display:flex;flex-direction:column}
+header{padding:12px 20px;border-bottom:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;gap:12px}
+header h1{font-family:'Syne',sans-serif;font-size:16px;color:#fff}header h1 span{color:#1de9b6}
+.btn{padding:6px 14px;border-radius:6px;font-family:inherit;font-size:12px;cursor:pointer;border:1px solid rgba(255,255,255,0.12);background:transparent;color:#e0ddd5;transition:all .15s}
+.btn:hover{border-color:#1de9b6;color:#1de9b6}
+.btn-run{background:#1de9b6;color:#0a0a0f;border:none;font-weight:700}.btn-run:hover{background:#d4a843}
+.main{flex:1;display:grid;grid-template-columns:1fr 1fr;overflow:hidden}
+.panel{display:flex;flex-direction:column;overflow:hidden}
+.panel-header{padding:8px 16px;font-size:11px;color:#7a7870;border-bottom:1px solid rgba(255,255,255,0.04);letter-spacing:1px}
+textarea{flex:1;background:#12121a;color:#e0ddd5;font-family:'JetBrains Mono',monospace;font-size:13px;padding:16px;border:none;resize:none;outline:none;line-height:1.6;tab-size:2}
+#output{flex:1;background:#0a0a0f;padding:16px;font-size:13px;overflow-y:auto;line-height:1.6;white-space:pre-wrap}
+.out-line{color:#1de9b6}.err-line{color:#ff6b6b}.info-line{color:#7a7870}
+select{background:#12121a;color:#e0ddd5;border:1px solid rgba(255,255,255,0.12);border-radius:4px;padding:4px 8px;font-family:inherit;font-size:11px}
+.divider{width:1px;background:rgba(255,255,255,0.06)}
+</style></head><body>
+<header>
+<span style="font-size:20px;opacity:0.5">𒀭</span>
+<h1>Cuneicode <span>Playground</span></h1>
+<button class="btn btn-run" onclick="runCode()">Run (Ctrl+Enter)</button>
+<button class="btn" onclick="clearOutput()">Clear</button>
+<select id="examples" onchange="loadExample(this.value)">
+<option value="">Examples...</option>
+<option value="hello">Hello World</option>
+<option value="exact">Exact Arithmetic</option>
+<option value="fib">Fibonacci</option>
+<option value="quantum">Quantum Gates</option>
+<option value="fintech">FinTech Decimal</option>
+<option value="lazy">Lazy Iterators</option>
+<option value="set">Set Operations</option>
+<option value="format">String Format</option>
+</select>
+</header>
+<div class="main">
+<div class="panel">
+<div class="panel-header">CODE</div>
+<textarea id="code" spellcheck="false" placeholder="--- Write Cuneicode here&#10;inscribe &quot;Hello, World!&quot;">--- Welcome to Cuneicode!
+inscribe "0.1 + 0.2 == 0.3: " + str(0.1 + 0.2 == 0.3)
+inscribe "1/3 + 1/3 + 1/3 == 1: " + str(1/3 + 1/3 + 1/3 == 1)
+
+mark squares = collect(lazy_take(lazy_map(lazy_range(1, 100, 1), scribe(x) => x * x), 10))
+inscribe "First 10 squares: " + str(squares)
+
+inscribe "format: " + format("Hello {0}, you have {1} items", "Sin", 42)</textarea>
+</div>
+<div class="divider"></div>
+<div class="panel">
+<div class="panel-header">OUTPUT</div>
+<div id="output"><span class="info-line">Press Run or Ctrl+Enter to execute.</span></div>
+</div>
+</div>
+<script>
+const EXAMPLES={
+hello:`--- Hello World
+inscribe "Hello, World!"
+inscribe "Write Once, Inscribe Forever."`,
+exact:`--- Exact Rational Arithmetic
+inscribe "0.1 + 0.2 == 0.3: " + str(0.1 + 0.2 == 0.3)
+inscribe "1/3 + 1/3 + 1/3 == 1: " + str(1/3 + 1/3 + 1/3 == 1)
+inscribe "2^64 = " + str(2 ** 64)
+inscribe "Type: " + type_of(1/7)`,
+fib:`--- Fibonacci (JIT-compiled)
+chisel fib(n) {
+  when n <= 1 { give n }
+  give fib(n - 1) + fib(n - 2)
+}
+cycle i from 1 to 15 {
+  inscribe "fib(" + str(i) + ") = " + str(fib(i))
+}`,
+quantum:`--- Quantum Gate Verification
+inscribe "H² = I: " + str(slab_eq(slab_mul(Quantum.H, Quantum.H), slab_identity(2)))
+inscribe "X² = I: " + str(slab_eq(slab_mul(Quantum.X, Quantum.X), slab_identity(2)))
+inscribe "Fidelity |0⟩↔|0⟩: " + str(Quantum.fidelity(Quantum.KET_0, Quantum.KET_0))`,
+fintech:`--- FinTech with Decimal Type
+mark price = Decimal.new("19.99", 2)
+mark tax = Decimal.mul(price, Decimal.new("0.08", 2))
+mark total = Decimal.add(price, tax)
+inscribe "Price: " + str(Decimal.to_currency(price, "$"))
+inscribe "Tax: " + str(Decimal.to_currency(tax, "$"))
+inscribe "Total: " + str(Decimal.to_currency(total, "$"))
+
+--- Zero drift test
+mark sum = Decimal.zero(2)
+cycle i from 1 to 10 { sum = Decimal.add(sum, Decimal.new("0.10", 2)) }
+inscribe "$0.10 × 10 == $1.00: " + str(Decimal.eq(sum, Decimal.new("1.00", 2)))`,
+lazy:`--- Lazy Iterator Pipeline
+mark evens_squared = collect(
+  lazy_take(
+    lazy_map(
+      lazy_filter(lazy_range(1, 1000, 1), scribe(x) => x % 2 == 0),
+      scribe(x) => x * x
+    ), 8
+  )
+)
+inscribe "First 8 even squares: " + str(evens_squared)
+
+--- Manual iteration
+mark it = lazy_range(100, 105, 1)
+inscribe iter_next(it)
+inscribe iter_next(it)
+inscribe iter_next(it)`,
+set:`--- Set Operations
+mark a = set_new([1, 2, 3, 4, 5])
+mark b = set_new([3, 4, 5, 6, 7])
+inscribe "A: " + str(set_to_reed(a))
+inscribe "B: " + str(set_to_reed(b))
+inscribe "Union: " + str(set_to_reed(set_union(a, b)))
+inscribe "Intersect: " + str(set_to_reed(set_intersect(a, b)))
+inscribe "Diff A-B: " + str(set_to_reed(set_diff(a, b)))`,
+format:`--- String Format
+inscribe format("Hello {0}!", "world")
+inscribe format("{0} + {1} = {2}", 1, 2, 3)
+inscribe format("Price: {0}, Qty: {1}", "$19.99", 5)`,
+};
+function loadExample(k){if(EXAMPLES[k])document.getElementById('code').value=EXAMPLES[k];document.getElementById('examples').value='';}
+function clearOutput(){document.getElementById('output').innerHTML='<span class="info-line">Cleared.</span>';}
+function runCode(){
+  const code=document.getElementById('code').value;
+  const out=document.getElementById('output');
+  out.innerHTML='<span class="info-line">Running...</span>\n';
+  // NOTE: This playground requires the Cuneicode API server running at localhost:3001
+  // In production, this would call cuneicode-api.fly.dev
+  fetch('http://localhost:3001/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code})})
+  .then(r=>r.json()).then(data=>{
+    if(data.ok){out.innerHTML=data.output.map(l=>`<span class="out-line">${esc(l)}</span>`).join('\n');if(!data.output.length)out.innerHTML='<span class="info-line">(no output)</span>';}
+    else out.innerHTML=`<span class="err-line">Shatter: ${esc(data.error)}</span>`;
+    out.innerHTML+=`\n<span class="info-line">${data.ms}ms</span>`;
+  }).catch(()=>{out.innerHTML='<span class="err-line">API not reachable. Start with: cune api</span>\n<span class="info-line">Or run locally: node api/server.js</span>';});
+}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+document.getElementById('code').addEventListener('keydown',e=>{if(e.ctrlKey&&e.key==='Enter'){e.preventDefault();runCode();}if(e.key==='Tab'){e.preventDefault();const t=e.target,s=t.selectionStart;t.value=t.value.slice(0,s)+'  '+t.value.slice(t.selectionEnd);t.selectionStart=t.selectionEnd=s+2;}});
+</script></body></html>

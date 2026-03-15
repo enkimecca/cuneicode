@@ -1,0 +1,35 @@
+{
+  "name": "cuneicode",
+  "version": "2.0.0",
+  "main": "lib/index.js",
+  "dependencies": {},
+  "build": {
+    "optimize": true,
+    "jit": true,
+    "target": "native",
+    "outDir": "dist"
+  },
+  "test": {
+    "iterations": 1000,
+    "fuzzIterations": 5000,
+    "timeout": 30000
+  },
+  "lint": {
+    "rules": {
+      "unused-variable": "warning",
+      "shadow-builtin": "warning",
+      "single-letter-var": "info",
+      "missing-give": "warning",
+      "unsafe-ffi": "error",
+      "large-function": "info"
+    },
+    "maxFunctionLines": 50
+  },
+  "capabilities": {
+    "default": "standard",
+    "profiles": {
+      "readonly": ["fs:read", "crypto", "quantum", "temporal"],
+      "standard": ["fs:read", "fs:write", "net:http", "crypto", "quantum", "temporal", "process:env"]
+    }
+  }
+}

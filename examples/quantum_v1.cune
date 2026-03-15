@@ -1,0 +1,147 @@
+-- Cuneicode v1.0 — Quantum Computing Demo
+-- Demonstrates: registers, density matrices, noise, QASM, optimization
+
+tablet Main {
+
+    inscribe "═══ QUANTUM COMPUTING SHOWCASE v1.0 ═══"
+    inscribe ""
+
+    -- ═══ 1. Qubit Registers with State Tracking ═══
+    inscribe "── 1. Qubit Register ──"
+
+    mark qr = Quantum.register(3)
+    qr.apply(Quantum.H, [0])
+    qr.apply(Quantum.CNOT, [0, 1])
+    qr.apply(Quantum.CNOT, [1, 2])
+
+    inscribe "3-qubit GHZ state:"
+    mark probs = qr.probabilities()
+    inscribe "  Probabilities: {probs}"
+    inscribe ""
+
+    -- ═══ 2. Exact Gate Identities ═══
+    inscribe "── 2. Exact Gate Algebra ──"
+
+    -- H² = I (exactly, not approximately)
+    mark HH = slab_mul(Quantum.H, Quantum.H)
+    inscribe "  H² = I? {slab_eq(HH, slab_identity(2))}"
+
+    -- S² = Z
+    mark SS = slab_mul(Quantum.S, Quantum.S)
+    inscribe "  S² = Z? {slab_eq(SS, Quantum.Z)}"
+
+    -- T is unitary (T·T† = I, exactly)
+    inscribe "  T unitary? {is_unitary(Quantum.T)}"
+    inscribe "  iSWAP unitary? {is_unitary(Quantum.iSWAP)}"
+    inscribe ""
+
+    -- ═══ 3. Circuit Simulation ═══
+    inscribe "── 3. Circuit Simulation ──"
+
+    mark bell = [
+        clay{ gate: Quantum.H, targets: [0] },
+        clay{ gate: Quantum.CNOT, targets: [0, 1] }
+    ]
+    mark state = Quantum.simulate(bell, 2)
+    mark bell_probs = Quantum.probabilities(state, 2)
+    inscribe "  Bell |Φ+⟩: {bell_probs}"
+
+    -- Teleportation prep circuit
+    mark teleport_prep = [
+        clay{ gate: Quantum.H, targets: [1] },
+        clay{ gate: Quantum.CNOT, targets: [1, 2] },
+        clay{ gate: Quantum.CNOT, targets: [0, 1] },
+        clay{ gate: Quantum.H, targets: [0] }
+    ]
+    mark tp_state = Quantum.simulate(teleport_prep, 3)
+    mark tp_probs = Quantum.probabilities(tp_state, 3)
+    inscribe "  Teleport prep ({length(keys(tp_probs))} basis states)"
+    inscribe ""
+
+    -- ═══ 4. Stabilizer Formalism ═══
+    inscribe "── 4. Stabilizer Tableau ──"
+
+    mark tab = Quantum.stabilizer(3)
+    stab_hadamard(tab, 0)
+    stab_cnot(tab, 0, 1)
+    stab_cnot(tab, 1, 2)
+    inscribe "  GHZ generators: {stab_generators(tab)}"
+    inscribe ""
+
+    -- ═══ 5. OpenQASM Cross-Compatibility ═══
+    inscribe "── 5. OpenQASM Export ──"
+
+    mark circuit = [
+        clay{ gate: Quantum.H, targets: [0] },
+        clay{ gate: Quantum.T, targets: [0] },
+        clay{ gate: Quantum.CNOT, targets: [0, 1] },
+        clay{ gate: Quantum.H, targets: [1] }
+    ]
+    mark qasm = Quantum.to_qasm(circuit, 2)
+    inscribe qasm
+
+    -- Import roundtrip
+    mark imported = Quantum.from_qasm(qasm)
+    inscribe "  Imported {length(imported.circuit)} gates for {imported.num_qubits} qubits"
+    inscribe ""
+
+    -- ═══ 6. Circuit Optimization ═══
+    inscribe "── 6. Circuit Optimizer ──"
+
+    mark redundant = [
+        clay{ gate: Quantum.H, targets: [0], controls: [] },
+        clay{ gate: Quantum.H, targets: [0], controls: [] },
+        clay{ gate: Quantum.T, targets: [1], controls: [] },
+        clay{ gate: Quantum.X, targets: [2], controls: [] },
+        clay{ gate: Quantum.X, targets: [2], controls: [] },
+        clay{ gate: Quantum.T, targets: [1], controls: [] }
+    ]
+    mark opt = Quantum.optimize(redundant)
+    mark counts_before = Quantum.gate_count(redundant)
+    mark counts_after = Quantum.gate_count(opt)
+    inscribe "  Before: {length(redundant)} gates — {counts_before}"
+    inscribe "  After:  {length(opt)} gates — {counts_after}"
+    inscribe "  (HH→I, XX→I, TT→S)"
+    inscribe ""
+
+    -- ═══ 7. Parameterized Rotations ═══
+    inscribe "── 7. Parameterized Gates ──"
+
+    mark rx = Quantum.Rx(Sacred.PI)
+    inscribe "  Rx(π) is a slab? {is_slab(rx)}"
+
+    mark rz = Quantum.Rz(0)
+    inscribe "  Rz(0) = I? {slab_eq(rz, slab_identity(2))}"
+    inscribe ""
+
+    -- ═══ 8. Controlled Gates ═══
+    inscribe "── 8. Controlled Gates ──"
+
+    mark CH = Quantum.controlled(Quantum.H)
+    inscribe "  Controlled-H is 4×4: {slab_rows(CH)}×{slab_cols(CH)}"
+    inscribe "  Controlled-H unitary? {is_unitary(CH)}"
+
+    mark CCX = Quantum.multi_controlled(Quantum.X, 2)
+    inscribe "  Toffoli is 8×8: {slab_rows(CCX)}×{slab_cols(CCX)}"
+    inscribe ""
+
+    -- ═══ 9. Exact Arithmetic Advantage ═══
+    inscribe "── 9. Why Exact Arithmetic Matters ──"
+
+    inscribe "  In IEEE 754: 0.1 + 0.2 ≠ 0.3"
+    inscribe "  In Cuneicode: 0.1 + 0.2 == 0.3? {0.1 + 0.2 == 0.3}"
+    inscribe ""
+    inscribe "  Gate composition accumulates NO error:"
+    mark composed = Quantum.H
+    cycle i from 1 to 100 {
+        composed = slab_mul(Quantum.H, composed)
+    }
+    -- 101 Hadamards: H^101 = H (since H^2 = I, and 101 is odd)
+    inscribe "  H^101 = H? {slab_eq(composed, Quantum.H)}"
+    inscribe ""
+
+    inscribe "══════════════════════════════════════"
+    inscribe "  Cuneicode v1.0 Quantum — Complete"
+    inscribe "  H² = I, exactly. Always."
+    inscribe "══════════════════════════════════════"
+}

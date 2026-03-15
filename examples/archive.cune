@@ -1,0 +1,87 @@
+-- Archive: A Record System in Cuneicode
+-- Demonstrates forms, pattern matching, pipes, and error handling
+
+tablet Main {
+
+    -- Define a record form
+    form Record {
+        title: str,
+        author: str,
+        year: num
+    }
+
+    -- Classify records by era
+    chisel era(year: num) -> str {
+        carve year {
+            face -5000..-3000 -> give "Early Bronze Age"
+            face -2999..-2000 -> give "Old Kingdom"
+            face -1999..-1000 -> give "Middle Period"
+            face -999..0       -> give "Late Antiquity"
+            face _             -> give "Modern"
+        }
+    }
+
+    -- Summarize a record
+    chisel summarize(title: str, author: str, year: num) -> str {
+        give "{title} by {author} ({year}) — {era(year)}"
+    }
+
+    -- Our archive
+    mark titles  = ["Epic of Gilgamesh", "Code of Hammurabi", "Enuma Elish", "Book of the Dead", "Iliad"]
+    mark authors = ["Unknown", "Hammurabi", "Unknown", "Various", "Homer"]
+    mark years   = [-2100, -1754, -1100, -1550, -750]
+
+    inscribe "═══════════════════════════════════"
+    inscribe "  THE ARCHIVE — {titles.length} Records"
+    inscribe "═══════════════════════════════════"
+    inscribe ""
+
+    cycle i from 0 to 4 {
+        inscribe "  [{i + 1}] {summarize(titles[i], authors[i], years[i])}"
+    }
+
+    inscribe ""
+    inscribe "───────────────────────────────────"
+
+    -- Count by era using a simple tally
+    mark bronze = 0
+    mark old = 0
+    mark mid = 0
+    mark late = 0
+
+    cycle i from 0 to 4 {
+        mark e = era(years[i])
+        when e == "Early Bronze Age" { bronze = bronze + 1 }
+        when e == "Old Kingdom"      { old = old + 1 }
+        when e == "Middle Period"    { mid = mid + 1 }
+        when e == "Late Antiquity"   { late = late + 1 }
+    }
+
+    inscribe "  By era:"
+    when bronze > 0 { inscribe "    Early Bronze Age: {bronze}" }
+    when old > 0    { inscribe "    Old Kingdom:      {old}" }
+    when mid > 0    { inscribe "    Middle Period:    {mid}" }
+    when late > 0   { inscribe "    Late Antiquity:   {late}" }
+
+    inscribe ""
+
+    -- Error handling demo
+    chisel safe_lookup(idx: num) -> str {
+        when idx < 0 or idx >= titles.length {
+            shatter "Index {idx} out of bounds (0..{titles.length - 1})"
+        }
+        give titles[idx]
+    }
+
+    attempt {
+        inscribe "  Lookup [2]: {safe_lookup(2)}"
+        inscribe "  Lookup [9]: {safe_lookup(9)}"
+    } shatter err {
+        inscribe "  Error: {err}"
+    }
+
+    inscribe ""
+    inscribe "═══════════════════════════════════"
+    inscribe "  Write Once. Inscribe Forever."
+    inscribe "═══════════════════════════════════"
+}

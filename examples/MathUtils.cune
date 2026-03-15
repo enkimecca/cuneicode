@@ -1,0 +1,33 @@
+-- MathUtils.cune — A reusable math library for Cuneicode
+
+chisel factorial(n: num) -> num {
+    when n <= 1 { give 1 }
+    give n * factorial(n - 1)
+}
+
+chisel gcd(a: num, b: num) -> num {
+    whilst b != 0 {
+        mark t = b
+        b = a % b
+        a = t
+    }
+    give a
+}
+
+chisel lcm(a: num, b: num) -> num {
+    give (a * b) / gcd(a, b)
+}
+
+chisel is_prime?(n: num) -> bool {
+    when n < 2 { give false }
+    when n < 4 { give true }
+    when n % 2 == 0 { give false }
+    mark i = 3
+    whilst i * i <= n {
+        when n % i == 0 { give false }
+        i = i + 2
+    }
+    give true
+}
+
+seal EULER = 2.718281828459045

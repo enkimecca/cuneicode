@@ -1,0 +1,70 @@
+-- Sorting Algorithms in Cuneicode
+-- Bubble sort and selection sort implemented from scratch
+
+tablet Main {
+
+    -- Bubble Sort
+    chisel bubble_sort(arr: reed[num]) -> reed[num] {
+        mark n = arr.length
+        mark sorted = [0]
+        -- Copy array
+        sorted = []
+        cycle i from 0 to n - 1 {
+            push(sorted, arr[i])
+        }
+
+        cycle i from 0 to n - 2 {
+            cycle j from 0 to n - 2 - i {
+                when sorted[j] > sorted[j + 1] {
+                    mark temp = sorted[j]
+                    sorted[j] = sorted[j + 1]
+                    sorted[j + 1] = temp
+                }
+            }
+        }
+        give sorted
+    }
+
+    -- Selection Sort
+    chisel selection_sort(arr: reed[num]) -> reed[num] {
+        mark n = arr.length
+        mark sorted = []
+        cycle i from 0 to n - 1 {
+            push(sorted, arr[i])
+        }
+
+        cycle i from 0 to n - 2 {
+            mark min_idx = i
+            cycle j from i + 1 to n - 1 {
+                when sorted[j] < sorted[min_idx] {
+                    min_idx = j
+                }
+            }
+            when min_idx != i {
+                mark temp = sorted[i]
+                sorted[i] = sorted[min_idx]
+                sorted[min_idx] = temp
+            }
+        }
+        give sorted
+    }
+
+    -- Test data
+    mark data = [64, 34, 25, 12, 22, 11, 90, 1, 55, 42]
+
+    inscribe "Original:       {data}"
+    inscribe "Bubble sorted:  {bubble_sort(data)}"
+    inscribe "Select sorted:  {selection_sort(data)}"
+    inscribe "Built-in sort:  {sort(data)}"
+
+    -- Verify they match
+    mark b = bubble_sort(data)
+    mark s = selection_sort(data)
+    mark ok = true
+    cycle i from 0 to data.length - 1 {
+        when b[i] != s[i] {
+            ok = false
+        }
+    }
+    inscribe "Results match:  {ok}"
+}

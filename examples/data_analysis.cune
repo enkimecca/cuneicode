@@ -1,0 +1,39 @@
+--- Data Analysis with Exact Arithmetic
+--- DataFrame operations where every statistic is exact.
+
+inscribe "=== Exact Data Analysis ==="
+
+--- Create a dataset
+mark df = DataSci.dataframe(clay{
+  name: ["Alice", "Bob", "Carol", "Dave", "Eve"],
+  score: [92, 85, 97, 78, 88],
+  hours: [40, 35, 45, 30, 38]
+})
+
+inscribe "Dataset shape: " + str(DataSci.shape(df).rows) + " rows"
+
+--- Exact statistics
+inscribe "\nScore statistics:"
+inscribe "  Mean:   " + str(DataSci.mean(DataSci.col(df, "score")))
+inscribe "  Median: " + str(DataSci.median(DataSci.col(df, "score")))
+
+--- Linear regression (exact slope)
+mark lr = DataSci.linreg(
+  DataSci.col(df, "hours"),
+  DataSci.col(df, "score")
+)
+inscribe "\nHours vs Score regression:"
+inscribe "  Slope:     " + str(lr.slope)
+inscribe "  Intercept: " + str(lr.intercept)
+inscribe "  R²:        " + str(lr.r_squared)
+
+--- Perfect linear data — slope should be exactly 2
+inscribe "\n=== Exact Regression Proof ==="
+mark perfect_lr = DataSci.linreg([1,2,3,4,5], [2,4,6,8,10])
+inscribe "y = 2x regression:"
+inscribe "  Slope = " + str(perfect_lr.slope) + " (exact)"
+inscribe "  R²    = " + str(perfect_lr.r_squared) + " (exact)"
+
+--- CSV export
+inscribe "\n=== CSV Export ==="
+inscribe DataSci.to_csv(df)

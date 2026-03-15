@@ -1,0 +1,141 @@
+-- Cuneicode v0.5 Showcase
+-- Demonstrates: clay, oath/swear, type guards, sephiroth, expanded stdlib
+
+tablet Main {
+
+    -- ═══ Clay (Hash Maps) ═══
+    inscribe "═══ Clay (Hash Maps) ═══"
+
+    mark city = clay{
+        name: "Ur",
+        population: 65000,
+        founded: -3800,
+        patron_deity: "Nanna"
+    }
+
+    inscribe "City: {city.name}"
+    inscribe "Founded: {city.founded}"
+    inscribe "Keys: {keys(city)}"
+
+    -- Add a new field
+    city["ruler"] = "Ur-Nammu"
+    inscribe "Ruler: {city.ruler}"
+    inscribe ""
+
+    -- ═══ Oath/Swear (Traits) ═══
+    inscribe "═══ Oath/Swear (Traits) ═══"
+
+    form Tablet {
+        title: str,
+        lines: num
+    }
+
+    form Stele {
+        inscription: str,
+        height: num
+    }
+
+    -- Define a trait
+    oath Measurable {
+        chisel measure() -> str
+        chisel weight() -> num {
+            -- Default: estimate 1 unit per line/height
+            give 0
+        }
+    }
+
+    -- Implement for Tablet
+    swear Measurable for Tablet {
+        chisel measure() -> str {
+            give self.title + ": " + self.lines + " lines"
+        }
+        chisel weight() -> num {
+            give self.lines * 2
+        }
+    }
+
+    -- Implement for Stele
+    swear Measurable for Stele {
+        chisel measure() -> str {
+            give self.inscription + ": " + self.height + " cubits tall"
+        }
+        chisel weight() -> num {
+            give self.height * 500
+        }
+    }
+
+    mark t = Tablet("Law Code", 282)
+    mark s = Stele("Victory Monument", 6)
+
+    inscribe t.measure()
+    inscribe "Weight: {t.weight()}"
+    inscribe s.measure()
+    inscribe "Weight: {s.weight()}"
+    inscribe ""
+
+    -- ═══ Type Guards ═══
+    inscribe "═══ Type Guards ═══"
+
+    chisel safe_divide(a: num, b: num) -> num {
+        when b == 0 { shatter Enki("Division by void") }
+        give a / b
+    }
+
+    inscribe "10 / 3 = {format(safe_divide(10, 3), 4)}"
+
+    attempt {
+        safe_divide("hello", 5)
+    } shatter err {
+        inscribe "Type guard caught: {err.message}"
+    }
+    inscribe ""
+
+    -- ═══ Sephiroth Error Tiers ═══
+    inscribe "═══ Sephiroth Error Tiers ═══"
+
+    chisel validate_age(age: num) -> num {
+        when age < 0 {
+            shatter Anu("Impossible: negative age")
+        }
+        when age > 200 {
+            shatter Ninhursag("Suspicious: age over 200")
+        }
+        when age > 120 {
+            shatter Nanna("Notice: unusually high age")
+        }
+        give age
+    }
+
+    mark test_ages = [25, -5, 300, 130]
+    cycle age in test_ages {
+        attempt {
+            validate_age(age)
+            inscribe "Age {age}: valid"
+        } shatter err {
+            inscribe "Age {age}: [{err.dingir} T{err.tier}] {err.message}"
+        }
+    }
+    inscribe ""
+
+    -- ═══ Expanded Stdlib ═══
+    inscribe "═══ Expanded Stdlib ═══"
+
+    mark numbers = [3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5]
+    inscribe "Data: {numbers}"
+    inscribe "Sum: {sum(numbers)}"
+    inscribe "Unique: {unique(numbers)}"
+    inscribe "Count of 5: {count(numbers, 5)}"
+
+    mark names = ["Gilgamesh", "Enkidu", "Shamhat"]
+    mark roles = ["King", "Friend", "Priestess"]
+    inscribe "Zipped: {zip(names, roles)}"
+
+    chisel big?(n: num) -> bool { give n > 4 }
+    inscribe "Any > 4? {any?(numbers, big?)}"
+    inscribe "All > 4? {all?(numbers, big?)}"
+
+    inscribe ""
+    inscribe "═══════════════════════════════════"
+    inscribe "  Cuneicode v0.5 — All Systems Go"
+    inscribe "═══════════════════════════════════"
+}

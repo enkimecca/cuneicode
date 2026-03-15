@@ -1,0 +1,29 @@
+-- Summon Demo: importing a reusable library
+-- Run from the examples/ directory: cune imports.cune
+
+summon MathUtils as Math
+
+tablet Main {
+    inscribe "═══ Summon Demo ═══"
+    inscribe ""
+
+    inscribe "5! = {Math.factorial(5)}"
+    inscribe "10! = {Math.factorial(10)}"
+    inscribe ""
+
+    inscribe "GCD(48, 18) = {Math.gcd(48, 18)}"
+    inscribe "LCM(12, 8) = {Math.lcm(12, 8)}"
+    inscribe ""
+
+    inscribe "Primes up to 30:"
+    mark primes = []
+    cycle n from 2 to 30 {
+        when Math.is_prime?(n) {
+            push(primes, n)
+        }
+    }
+    inscribe "  {primes}"
+    inscribe ""
+
+    inscribe "Euler's constant: {Math.EULER}"
+}

@@ -1,0 +1,38 @@
+--- Python/NumPy Integration — Exact Verification Layer
+--- Use Cuneicode to verify Python's floating-point results
+
+inscribe "=== Python Interop — Verification Layer ==="
+
+--- Check if Python is available
+mark py_ok = Python.available()
+when not py_ok {
+  inscribe "Python not installed — skipping interop examples"
+}
+
+when py_ok {
+  --- Basic computation verification
+  inscribe "\n--- Python eval ---"
+  mark py_result = Python.eval("2 ** 100")
+  inscribe "Python 2^100 = " + str(py_result)
+  inscribe "Exact in Cuneicode: " + str(2 ** 100 == py_result)
+
+  --- Verify Python's floating-point result against exact arithmetic
+  inscribe "\n--- Floating-point verification ---"
+  mark py_sum = Python.eval("0.1 + 0.2")
+  inscribe "Python says 0.1+0.2 = " + str(py_sum)
+  inscribe "Cuneicode says 0.1+0.2 = " + str(0.1 + 0.2)
+  inscribe "Python is wrong: 0.1+0.2 != 0.3 in Python (IEEE 754)"
+  inscribe "Cuneicode is right: 0.1+0.2 == 0.3 in Cuneicode (exact)"
+
+  --- Use Python for computation, verify in Cuneicode
+  inscribe "\n--- NumPy-style computation ---"
+  mark mean_val = Python.eval("[sum([1,2,3,4,5])/5]")
+  inscribe "Python mean of [1,2,3,4,5] = " + str(mean_val)
+  inscribe "Cuneicode exact mean = " + str(DataSci.mean([1,2,3,4,5]))
+
+  --- Python version info
+  inscribe "\n--- Python info ---"
+  inscribe Python.version()
+}
+
+inscribe "\n=== Cuneicode: the exact verification layer for Python ==="

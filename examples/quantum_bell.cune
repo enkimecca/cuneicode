@@ -1,0 +1,41 @@
+--- Quantum Bell State — Entanglement Demonstration
+--- Creates an entangled pair using H + CNOT, verifying exact gate properties.
+
+inscribe "=== Quantum Bell State ==="
+
+--- Verify gate identities (exact, no drift)
+inscribe "H² = I: " + str(slab_eq(slab_mul(Quantum.H, Quantum.H), slab_identity(2)))
+inscribe "X² = I: " + str(slab_eq(slab_mul(Quantum.X, Quantum.X), slab_identity(2)))
+
+--- Bell state circuit: H on qubit 0, then CNOT on [0,1]
+--- This creates the state (|00⟩ + |11⟩)/√2
+inscribe "\nBell circuit:"
+inscribe "  1. Apply Hadamard to qubit 0"
+inscribe "  2. Apply CNOT with control=0, target=1"
+inscribe "  Result: entangled state (|00> + |11>)/sqrt(2)"
+
+--- Verify Hadamard properties
+mark h = Quantum.H
+inscribe "\nHadamard matrix trace: " + str(slab_trace(h))
+inscribe "Hadamard is unitary: " + str(is_unitary(h))
+
+--- Parameterized circuit for variational quantum eigensolver
+inscribe "\n=== VQE Setup ==="
+mark circ = Quantum.param_circuit(2, [1.57, 0.78])
+circ = Quantum.add_param_gate(circ, "Ry", 0, 0)
+circ = Quantum.add_param_gate(circ, "Ry", 1, 1)
+inscribe "Circuit qubits: " + str(circ.nQubits)
+inscribe "Circuit gates: " + str(length(circ.gates))
+inscribe "Parameters: " + str(circ.params)
+
+--- VQE optimization step
+mark vqe_result = Quantum.vqe_step(circ, Quantum.Z, 0.1)
+inscribe "\nVQE step:"
+inscribe "  Energy: " + str(vqe_result.energy)
+inscribe "  Converged: " + str(vqe_result.converged)
+
+--- State fidelity
+inscribe "\nFidelity |0⟩ with |0⟩: " + str(Quantum.fidelity(Quantum.KET_0, Quantum.KET_0))
+inscribe "Fidelity |0⟩ with |1⟩: " + str(Quantum.fidelity(Quantum.KET_0, Quantum.KET_1))
+
+inscribe "\n=== All quantum operations use exact Q(√2) arithmetic ==="

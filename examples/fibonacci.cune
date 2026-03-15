@@ -1,0 +1,33 @@
+-- Fibonacci Sequence in Cuneicode
+-- The golden ratio emerges from the simplest recursion
+
+tablet Main {
+    chisel fib(n: num) -> num {
+        when n <= 1 { give n }
+        give fib(n - 1) + fib(n - 2)
+    }
+
+    inscribe "Fibonacci Sequence:"
+    inscribe "─────────────────"
+
+    cycle i from 0 to 15 {
+        inscribe "fib({i}) = {fib(i)}"
+    }
+
+    inscribe ""
+    inscribe "Successive ratios approach Sacred.PHI:"
+
+    mark a = 1
+    mark b = 1
+    cycle i from 1 to 12 {
+        mark ratio = b / a
+        inscribe "  {b}/{a} = {ratio}"
+        mark t = a + b
+        a = b
+        b = t
+    }
+
+    inscribe ""
+    inscribe "Sacred.PHI = {Sacred.PHI}"
+    inscribe "φ² = φ + 1 → {Sacred.PHI * Sacred.PHI} == {Sacred.PHI + 1}"
+}

@@ -1,0 +1,50 @@
+--- Cryptographic Protocol Verification
+--- All operations use exact BigInt arithmetic — zero drift.
+
+inscribe "=== Crypto Protocol Verification ==="
+
+--- Primality testing
+inscribe "\nPrimality:"
+inscribe "  104729 is prime: " + str(CryptoVerify.is_prime(104729))
+inscribe "  104730 is prime: " + str(CryptoVerify.is_prime(104730))
+mark next_p = CryptoVerify.next_prime(104729)
+inscribe "  Next prime after 104729: " + str(next_p)
+
+--- Modular arithmetic (exact)
+inscribe "\nModular arithmetic:"
+inscribe "  2^10 mod 1000 = " + str(CryptoVerify.modpow(2, 10, 1000))
+inscribe "  3^-1 mod 7 = " + str(CryptoVerify.modinv(3, 7)) + " (3*5 mod 7 = 1)"
+
+--- Hash chain verification
+inscribe "\nHash chain:"
+mark chain = CryptoVerify.hash_chain("genesis", 5)
+mark verified = CryptoVerify.verify_chain(chain)
+inscribe "  Chain length: " + str(length(chain))
+inscribe "  Integrity verified: " + str(verified.valid)
+
+--- Standard curve parameters
+inscribe "\nElliptic curves:"
+mark secp = CryptoVerify.secp256k1()
+inscribe "  secp256k1.b = " + str(secp.b) + " (Bitcoin curve)"
+mark p256 = CryptoVerify.p256()
+inscribe "  P-256 loaded: " + str(p256.name)
+mark ed = CryptoVerify.ed25519()
+inscribe "  Ed25519 loaded: " + str(ed.name)
+
+--- Commitment scheme
+inscribe "\nCommitment scheme:"
+mark commitment = CryptoVerify.commit("secret_vote_yes")
+inscribe "  Commitment: " + str(slice(commitment.commitment, 0, 16)) + "..."
+mark valid = CryptoVerify.verify_commit(
+  commitment.commitment,
+  commitment.value,
+  commitment.nonce
+)
+inscribe "  Verified: " + str(valid)
+
+--- Shamir's Secret Sharing
+inscribe "\nShamir's Secret Sharing:"
+inscribe "  Splitting secret 42 into 5 shares (threshold 3)..."
+mark shares = CryptoVerify.shamir_split(42, 5, 3)
+inscribe "  Generated " + str(length(shares)) + " shares"
+inscribe "  Any 3 shares can reconstruct the secret"

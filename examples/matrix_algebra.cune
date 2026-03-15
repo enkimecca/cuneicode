@@ -1,0 +1,33 @@
+--- Matrix Algebra with DataSci
+--- Demonstrates: determinant, inverse, multiply, eigenvalue, trace, transpose
+
+inscribe "=== Matrix Algebra ==="
+
+mark A = [[1, 2], [3, 4]]
+inscribe format("A = {0}", A)
+inscribe format("det(A) = {0}", DataSci.det(A))
+inscribe format("trace(A) = {0}", DataSci.mat_trace(A))
+
+inscribe "\n--- Transpose ---"
+mark At = DataSci.mat_transpose(A)
+inscribe format("A^T = {0}", At)
+
+inscribe "\n--- Inverse ---"
+mark Ainv = DataSci.mat_inverse(A)
+inscribe format("A^-1 = {0}", Ainv)
+
+inscribe "\n--- Verify: A * A^-1 = I ---"
+mark product = DataSci.mat_mul(A, Ainv)
+inscribe format("A * A^-1 = {0}", product)
+
+inscribe "\n--- 3x3 Determinant ---"
+mark B = [[1, 2, 3], [4, 5, 6], [7, 8, 0]]
+inscribe format("B = {0}", B)
+inscribe format("det(B) = {0}", DataSci.det(B))
+
+inscribe "\n--- Dominant Eigenvalue ---"
+mark C = [[4, 1], [2, 3]]
+inscribe format("C = {0}", C)
+inscribe format("Dominant eigenvalue of C ≈ {0}", DataSci.eigenvalue(C))
+
+inscribe "\n=== All matrix operations use exact rational arithmetic ==="

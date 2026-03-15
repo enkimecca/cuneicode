@@ -1,0 +1,242 @@
+--- Cuneicode Self-Hosting Bootstrap — Lexer
+--- The lexer of Cuneicode, written in Cuneicode.
+--- This proves the language is expressive enough to implement its own toolchain.
+
+--- Token types as a clay namespace
+mark TOKEN_TYPES = clay{
+  NUM: "NUM", STR: "STR", BOOL: "BOOL", IDENT: "IDENT",
+  MARK: "MARK", SEAL: "SEAL", FROZEN: "FROZEN", CHISEL: "CHISEL",
+  GIVE: "GIVE", INSCRIBE: "INSCRIBE", WHEN: "WHEN", ELSE: "ELSE",
+  CYCLE: "CYCLE", WHILST: "WHILST", CARVE: "CARVE", FACE: "FACE",
+  ATTEMPT: "ATTEMPT", SHATTER: "SHATTER", BREAK: "BREAK", SKIP: "SKIP",
+  SCRIBE: "SCRIBE", NONE: "NONE", SUMMON: "SUMMON", ENGRAVE: "ENGRAVE",
+  OATH: "OATH", SWEAR: "SWEAR", FORM: "FORM", TRIAL: "TRIAL",
+  DEFER: "DEFER", YIELD: "YIELD", ASYNC: "ASYNC", SPAWN: "SPAWN",
+  SELECT: "SELECT", AWAIT: "AWAIT",
+  LBRACE: "{", RBRACE: "}", LPAREN: "(", RPAREN: ")", LBRACK: "[", RBRACK: "]",
+  COMMA: ",", DOT: ".", COLON: ":", ASSIGN: "=",
+  PLUS: "+", MINUS: "-", STAR: "*", SLASH: "/", MOD: "%",
+  EQ: "==", NEQ: "!=", LT: "<", GT: ">", LTE: "<=", GTE: ">=",
+  ARROW: "->", PIPE: "|>", FATARROW: "=>", POWER: "**",
+  NL: "NL", EOF: "EOF", DOC: "DOC"
+}
+
+--- Keywords lookup table
+mark KEYWORDS = clay{
+  mark: "MARK", seal: "SEAL", frozen: "FROZEN", chisel: "CHISEL",
+  give: "GIVE", inscribe: "INSCRIBE", when: "WHEN", else: "ELSE",
+  cycle: "CYCLE", whilst: "WHILST", carve: "CARVE", face: "FACE",
+  attempt: "ATTEMPT", shatter: "SHATTER", break: "BREAK", skip: "SKIP",
+  scribe: "SCRIBE", none: "NONE", summon: "SUMMON", engrave: "ENGRAVE",
+  oath: "OATH", swear: "SWEAR", form: "FORM", trial: "TRIAL",
+  defer: "DEFER", yield: "YIELD", async: "ASYNC", spawn: "SPAWN",
+  select: "SELECT", await: "AWAIT",
+  true: "BOOL", false: "BOOL",
+  and: "AND", or: "OR", not: "NOT",
+  from: "FROM", to: "TO", in: "IN", as: "AS",
+  self: "SELF", for: "FOR", clay: "CLAY", export: "EXPORT"
+}
+
+--- A single token
+--- @param type: The token type string
+--- @param value: The token value
+--- @param line: Source line number
+--- @param col: Source column number
+form Token {
+  type: str,
+  value: str,
+  line: num,
+  col: num
+}
+
+--- Check if a character is a digit
+--- @param ch: Single character string
+--- @returns true if ch is 0-9
+chisel is_digit(ch: str) -> bool {
+  give ch >= "0" and ch <= "9"
+}
+
+--- Check if a character is alphabetic or underscore
+--- @param ch: Single character string
+--- @returns true if ch is a-z, A-Z, or _
+chisel is_alpha(ch: str) -> bool {
+  give (ch >= "a" and ch <= "z") or (ch >= "A" and ch <= "Z") or ch == "_"
+}
+
+--- Check if a character is alphanumeric, underscore, or ?
+--- @param ch: Single character string
+--- @returns true if ch is valid in an identifier
+chisel is_ident_char(ch: str) -> bool {
+  give is_alpha(ch) or is_digit(ch) or ch == "?"
+}
+
+--- Lexer — tokenize a Cuneicode source string
+--- @param source: The source code to tokenize
+--- @returns A reed of Token records
+--- @example mark tokens = lex("mark x = 42")
+chisel lex(source: str) -> reed {
+  mark tokens = []
+  mark i = 0
+  mark line = 1
+  mark col = 1
+  mark n = length(source)
+
+  whilst i < n {
+    mark ch = slice(source, i, i + 1)
+
+    -- Skip whitespace (not newlines)
+    when ch == " " or ch == "\t" {
+      i = i + 1
+      col = col + 1
+      skip
+    }
+
+    -- Newlines
+    when ch == "\n" {
+      when length(tokens) > 0 {
+        mark last = tokens[length(tokens) - 1]
+        when last.type != "NL" {
+          tokens = push(tokens, Token("NL", "\n", line, col))
+        }
+      }
+      line = line + 1
+      col = 1
+      i = i + 1
+      skip
+    }
+
+    -- Doc comments (---)
+    when ch == "-" and i + 2 < n and slice(source, i, i + 3) == "---" {
+      i = i + 3
+      col = col + 3
+      mark doc = ""
+      whilst i < n and slice(source, i, i + 1) != "\n" {
+        doc = doc + slice(source, i, i + 1)
+        i = i + 1
+        col = col + 1
+      }
+      tokens = push(tokens, Token("DOC", trim(doc), line, col))
+      skip
+    }
+
+    -- Line comments (--)
+    when ch == "-" and i + 1 < n and slice(source, i, i + 2) == "--" {
+      whilst i < n and slice(source, i, i + 1) != "\n" {
+        i = i + 1
+        col = col + 1
+      }
+      skip
+    }
+
+    -- Numbers
+    when is_digit(ch) {
+      mark num_str = ""
+      whilst i < n and (is_digit(slice(source, i, i + 1)) or slice(source, i, i + 1) == ".") {
+        num_str = num_str + slice(source, i, i + 1)
+        i = i + 1
+        col = col + 1
+      }
+      tokens = push(tokens, Token("NUM", num_str, line, col))
+      skip
+    }
+
+    -- Strings
+    when ch == "\"" {
+      i = i + 1
+      col = col + 1
+      mark str_val = ""
+      whilst i < n and slice(source, i, i + 1) != "\"" {
+        mark sc = slice(source, i, i + 1)
+        when sc == "\\" {
+          i = i + 1
+          col = col + 1
+          mark esc = slice(source, i, i + 1)
+          when esc == "n" { str_val = str_val + "\n" }
+          when esc == "t" { str_val = str_val + "\t" }
+          when esc == "\\" { str_val = str_val + "\\" }
+          when esc == "\"" { str_val = str_val + "\"" }
+          else { str_val = str_val + esc }
+        } else {
+          str_val = str_val + sc
+        }
+        i = i + 1
+        col = col + 1
+      }
+      when i < n { i = i + 1; col = col + 1 }
+      tokens = push(tokens, Token("STR", str_val, line, col))
+      skip
+    }
+
+    -- Identifiers and keywords
+    when is_alpha(ch) {
+      mark id = ""
+      whilst i < n and is_ident_char(slice(source, i, i + 1)) {
+        id = id + slice(source, i, i + 1)
+        i = i + 1
+        col = col + 1
+      }
+      -- Check if keyword
+      mark kw = KEYWORDS
+      when has(kw, id) {
+        when id == "true" or id == "false" {
+          tokens = push(tokens, Token("BOOL", id, line, col))
+        } else {
+          tokens = push(tokens, Token(kw[id], id, line, col))
+        }
+      } else {
+        tokens = push(tokens, Token("IDENT", id, line, col))
+      }
+      skip
+    }
+
+    -- Two-character operators
+    when i + 1 < n {
+      mark two = slice(source, i, i + 2)
+      when two == "->" { tokens = push(tokens, Token("ARROW", "->", line, col)); i = i + 2; col = col + 2; skip }
+      when two == "|>" { tokens = push(tokens, Token("PIPE", "|>", line, col)); i = i + 2; col = col + 2; skip }
+      when two == "=>" { tokens = push(tokens, Token("FATARROW", "=>", line, col)); i = i + 2; col = col + 2; skip }
+      when two == "==" { tokens = push(tokens, Token("EQ", "==", line, col)); i = i + 2; col = col + 2; skip }
+      when two == "!=" { tokens = push(tokens, Token("NEQ", "!=", line, col)); i = i + 2; col = col + 2; skip }
+      when two == "<=" { tokens = push(tokens, Token("LTE", "<=", line, col)); i = i + 2; col = col + 2; skip }
+      when two == ">=" { tokens = push(tokens, Token("GTE", ">=", line, col)); i = i + 2; col = col + 2; skip }
+      when two == "**" { tokens = push(tokens, Token("POWER", "**", line, col)); i = i + 2; col = col + 2; skip }
+      when two == "<~" { tokens = push(tokens, Token("CHAN", "<~", line, col)); i = i + 2; col = col + 2; skip }
+    }
+
+    -- Single-character tokens
+    when ch == "(" { tokens = push(tokens, Token("LPAREN", "(", line, col)); i = i + 1; col = col + 1; skip }
+    when ch == ")" { tokens = push(tokens, Token("RPAREN", ")", line, col)); i = i + 1; col = col + 1; skip }
+    when ch == "{" { tokens = push(tokens, Token("LBRACE", "{", line, col)); i = i + 1; col = col + 1; skip }
+    when ch == "}" { tokens = push(tokens, Token("RBRACE", "}", line, col)); i = i + 1; col = col + 1; skip }
+    when ch == "[" { tokens = push(tokens, Token("LBRACK", "[", line, col)); i = i + 1; col = col + 1; skip }
+    when ch == "]" { tokens = push(tokens, Token("RBRACK", "]", line, col)); i = i + 1; col = col + 1; skip }
+    when ch == "," { tokens = push(tokens, Token("COMMA", ",", line, col)); i = i + 1; col = col + 1; skip }
+    when ch == "." { tokens = push(tokens, Token("DOT", ".", line, col)); i = i + 1; col = col + 1; skip }
+    when ch == ":" { tokens = push(tokens, Token("COLON", ":", line, col)); i = i + 1; col = col + 1; skip }
+    when ch == "=" { tokens = push(tokens, Token("ASSIGN", "=", line, col)); i = i + 1; col = col + 1; skip }
+    when ch == "+" { tokens = push(tokens, Token("PLUS", "+", line, col)); i = i + 1; col = col + 1; skip }
+    when ch == "-" { tokens = push(tokens, Token("MINUS", "-", line, col)); i = i + 1; col = col + 1; skip }
+    when ch == "*" { tokens = push(tokens, Token("STAR", "*", line, col)); i = i + 1; col = col + 1; skip }
+    when ch == "/" { tokens = push(tokens, Token("SLASH", "/", line, col)); i = i + 1; col = col + 1; skip }
+    when ch == "%" { tokens = push(tokens, Token("MOD", "%", line, col)); i = i + 1; col = col + 1; skip }
+    when ch == "<" { tokens = push(tokens, Token("LT", "<", line, col)); i = i + 1; col = col + 1; skip }
+    when ch == ">" { tokens = push(tokens, Token("GT", ">", line, col)); i = i + 1; col = col + 1; skip }
+    when ch == "?" { tokens = push(tokens, Token("QUEST", "?", line, col)); i = i + 1; col = col + 1; skip }
+
+    -- Unknown character — skip
+    i = i + 1
+    col = col + 1
+  }
+
+  tokens = push(tokens, Token("EOF", "", line, col))
+  give tokens
+}
+
+--- Self-test: lex a simple program
+mark test_source = "mark x = 42 + 3"
+mark result = lex(test_source)
+inscribe "Self-hosting lexer produced {length(result)} tokens:"
+cycle i from 0 to length(result) - 1 {
+  mark tok = result[i]
+  inscribe "  {tok.type}: {tok.value}"
+}

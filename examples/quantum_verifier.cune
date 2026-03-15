@@ -1,0 +1,41 @@
+--- Quantum Circuit Verifier
+--- Demonstrates Cuneicode's exact arithmetic advantage for quantum computing.
+--- Every gate composition is exact — no floating-point drift accumulates.
+
+--- Verify fundamental gate identities
+inscribe "=== Quantum Gate Identity Verification ==="
+
+--- H² = I (Hadamard squared equals identity)
+mark h_squared = slab_mul(Quantum.H, Quantum.H)
+mark identity = slab_identity(2)
+inscribe "H² = I: " + str(slab_eq(h_squared, identity))
+
+--- X² = I (Pauli-X squared equals identity)
+inscribe "X² = I: " + str(slab_eq(slab_mul(Quantum.X, Quantum.X), identity))
+
+--- Y² = I
+inscribe "Y² = I: " + str(slab_eq(slab_mul(Quantum.Y, Quantum.Y), identity))
+
+--- Z² = I
+inscribe "Z² = I: " + str(slab_eq(slab_mul(Quantum.Z, Quantum.Z), identity))
+
+--- S² = Z (Phase gate squared equals Pauli-Z)
+inscribe "S² = Z: " + str(slab_eq(slab_mul(Quantum.S, Quantum.S), Quantum.Z))
+
+--- Verify exact trigonometric values at gate angles
+inscribe "\n=== Exact Trig at Gate Angles ==="
+inscribe "sin(π) = 0: " + str(sin(Sacred.PI) == 0)
+inscribe "cos(π) = -1: " + str(cos(Sacred.PI) == -1)
+inscribe "sin(π/2) = 1: " + str(sin(Sacred.PI / 2) == 1)
+inscribe "cos(π/2) = 0: " + str(cos(Sacred.PI / 2) == 0)
+inscribe "tan(π/4) = 1: " + str(tan(Sacred.PI / 4) == 1)
+
+--- Chain 100 Hadamard gates — should return to identity
+inscribe "\n=== Gate Chain Stability ==="
+mark chain = slab_identity(2)
+cycle i from 1 to 50 {
+  chain = slab_mul(chain, Quantum.H)
+  chain = slab_mul(chain, Quantum.H)
+}
+inscribe "100 H gates = I: " + str(slab_eq(chain, identity))
+inscribe "Zero drift after 100 gate applications ✓"

@@ -1,0 +1,24 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node: [18, 20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Run test suite
+        run: npm test
+      - name: Run property tests
+        run: node -e "const{registerCoreProperties,checkAll}=require('./lib/proptest');registerCoreProperties();const r=checkAll(50);process.exit(r.failed>0?1:0)"
+      - name: Run fuzzer (100 iterations)
+        run: node -e "const{fuzz,report}=require('./lib/fuzzer');const r=fuzz(100,42);report(r);process.exit(r.lexerCrashes.length+r.parserCrashes.length+r.evaluatorCrashes.length>0?1:0)"

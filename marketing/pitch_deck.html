@@ -1,0 +1,143 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Cuneicode — Investor Pitch</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0a0a0f;--s:#12121a;--g:#d4a843;--t:#1de9b6;--txt:#e0ddd5;--dim:#7a7870;--p:#c77dff}
+body{background:var(--bg);color:var(--txt);font-family:'JetBrains Mono',monospace}
+.slide{width:960px;height:540px;margin:20px auto;background:var(--s);border-radius:12px;padding:48px;position:relative;overflow:hidden;page-break-after:always;border:1px solid rgba(255,255,255,0.04)}
+.slide::after{content:'cuneicode.dev';position:absolute;bottom:16px;right:24px;font-size:9px;color:var(--dim)}
+h1{font-family:'Syne',sans-serif;font-size:32px;font-weight:800;color:#fff;line-height:1.2}
+h1 span{color:var(--t)}
+h2{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:#fff;margin-bottom:12px}
+h2 span{color:var(--g)}
+.sub{font-size:13px;color:var(--dim);margin-top:6px;margin-bottom:20px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.card{background:rgba(255,255,255,0.03);border-radius:8px;padding:14px;border:1px solid rgba(255,255,255,0.05)}
+.card-t{font-family:'Syne',sans-serif;font-size:13px;font-weight:600;color:#fff;margin-bottom:4px}
+.card-d{font-size:10px;color:var(--dim);line-height:1.5}
+.stat{text-align:center;padding:12px}
+.stat-n{font-family:'Syne',sans-serif;font-size:28px;font-weight:700;color:var(--t)}
+.stat-l{font-size:9px;color:var(--dim);letter-spacing:1px;margin-top:2px}
+.code{background:var(--bg);border-radius:6px;padding:10px 14px;font-size:11px;line-height:1.6;margin:10px 0;border:1px solid rgba(255,255,255,0.04)}
+.cm{color:var(--dim)}.kw{color:var(--p)}.bl{color:var(--t);font-weight:700}
+.tag{display:inline-block;font-size:8px;padding:2px 6px;border-radius:3px;margin-right:4px}
+.tag-t{background:rgba(29,233,182,0.15);color:var(--t)}.tag-g{background:rgba(212,168,67,0.15);color:var(--g)}.tag-p{background:rgba(199,125,255,0.15);color:var(--p)}
+.bar{height:6px;border-radius:3px;margin:4px 0}
+.timeline{display:flex;gap:0;margin-top:12px}
+.tl{flex:1;padding:8px;border-left:2px solid var(--t);font-size:9px}
+.tl-h{font-weight:700;color:#fff;font-size:10px;margin-bottom:2px}
+.tl-d{color:var(--dim);line-height:1.4}
+.center{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center}
+.big{font-family:'Syne',sans-serif;font-size:48px;font-weight:800;color:#fff;line-height:1.1}
+.big span{color:var(--t)}
+@media print{.slide{margin:0;border:none;border-radius:0;box-shadow:none}}
+</style></head><body>
+
+<!-- SLIDE 1: Title -->
+<div class="slide"><div class="center">
+<div style="font-size:48px;opacity:0.4;margin-bottom:16px">𒀭</div>
+<div class="big">The language where<br><span>0.1 + 0.2 == 0.3</span></div>
+<div style="font-size:14px;color:var(--dim);margin-top:16px">Exact arithmetic verification for quantum computing and financial compliance</div>
+<div style="font-size:11px;color:var(--dim);margin-top:24px">Sinchan Cybersecurity · sinchan@sinchancybersecurity.com</div>
+</div></div>
+
+<!-- SLIDE 2: Problem -->
+<div class="slide">
+<h2>The <span>problem</span></h2>
+<p class="sub">Every programming language lies about math</p>
+<div class="grid2">
+<div>
+<div class="code"><span class="cm"># Python, JavaScript, Java, Rust, Go...</span><br>>>> 0.1 + 0.2<br><span style="color:#ff6b6b">0.30000000000000004</span><br><br>>>> 0.1 + 0.2 == 0.3<br><span style="color:#ff6b6b">False</span></div>
+<div style="font-size:10px;color:var(--dim);margin-top:8px">IEEE 754 floating-point: every mainstream language uses it. Every number is an approximation. Errors accumulate silently.</div>
+</div>
+<div>
+<div class="card" style="margin-bottom:10px"><div class="card-t" style="color:#ff6b6b">$440M</div><div class="card-d">Knight Capital lost in 45 minutes from a software bug (2012)</div></div>
+<div class="card" style="margin-bottom:10px"><div class="card-t" style="color:#ff6b6b">~1e-16 drift</div><div class="card-d">Per quantum gate operation. After 100 gates, your simulation is wrong.</div></div>
+<div class="card"><div class="card-t" style="color:#ff6b6b">$0.01 per million</div><div class="card-d">Average accumulated rounding error in financial transactions</div></div>
+</div>
+</div>
+</div>
+
+<!-- SLIDE 3: Solution -->
+<div class="slide">
+<h2>The <span>solution</span></h2>
+<p class="sub">Every number is an exact rational. No floating-point. Ever.</p>
+<div class="code"><span class="kw">inscribe</span> 0.1 + 0.2 == 0.3 &nbsp;&nbsp;<span class="cm">-- </span><span class="bl">true</span><br><span class="kw">inscribe</span> 1/3 + 1/3 + 1/3 == 1 &nbsp;&nbsp;<span class="cm">-- </span><span class="bl">true</span><br><br><span class="cm">-- Quantum: H² = I (exact, even after 100 gates)</span><br><span class="kw">inscribe</span> slab_eq(slab_mul(Quantum.H, Quantum.H), slab_identity(2)) &nbsp;&nbsp;<span class="cm">-- </span><span class="bl">true</span><br><br><span class="cm">-- FinTech: $0.10 × 10 == $1.00 (exact)</span><br><span class="kw">mark</span> sum = Decimal.zero(2)<br>cycle i from 1 to 10 { sum = Decimal.add(sum, Decimal.new("0.10", 2)) }<br><span class="kw">inscribe</span> Decimal.eq(sum, Decimal.new("1.00", 2)) &nbsp;&nbsp;<span class="cm">-- </span><span class="bl">true</span></div>
+<div style="font-size:10px;color:var(--dim)">This isn't a library — it's the language's sole numeric type. Every operation in every library inherits exactness for free.</div>
+</div>
+
+<!-- SLIDE 4: Product -->
+<div class="slide">
+<h2>What we <span>built</span></h2>
+<p class="sub">534 tests · 42 modules · 25K LOC · 22 namespaces · 0 failures</p>
+<div class="grid3">
+<div class="stat"><div class="stat-n">534</div><div class="stat-l">TESTS</div></div>
+<div class="stat"><div class="stat-n">42</div><div class="stat-l">MODULES</div></div>
+<div class="stat"><div class="stat-n">22</div><div class="stat-l">NAMESPACES</div></div>
+<div class="stat"><div class="stat-n">210</div><div class="stat-l">BUILTINS</div></div>
+<div class="stat"><div class="stat-n">25K</div><div class="stat-l">LOC</div></div>
+<div class="stat"><div class="stat-n">0</div><div class="stat-l">CRASHES</div></div>
+</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px">
+<span class="tag tag-t">Quantum simulator</span><span class="tag tag-t">DataFrame</span><span class="tag tag-t">Crypto verification</span><span class="tag tag-g">Decimal type</span><span class="tag tag-g">Temporal type</span><span class="tag tag-p">Capability security</span><span class="tag tag-p">Refinement types</span><span class="tag tag-t">Python interop</span><span class="tag tag-g">Web framework</span><span class="tag tag-p">REST API</span><span class="tag tag-t">VS Code ext</span><span class="tag tag-g">Jupyter kernel</span>
+</div>
+</div>
+
+<!-- SLIDE 5: Revenue model -->
+<div class="slide">
+<h2>Revenue <span>model</span></h2>
+<p class="sub">Verification API — exact arithmetic as a service</p>
+<div class="grid3">
+<div class="card"><div class="card-t">Free</div><div style="font-size:20px;font-weight:700;color:var(--t);margin:6px 0">$0</div><div class="card-d">100 verifications/day<br>All endpoints<br>Community support</div></div>
+<div class="card" style="border-color:rgba(29,233,182,0.3)"><div class="card-t">Pro</div><div style="font-size:20px;font-weight:700;color:var(--t);margin:6px 0">$49<span style="font-size:10px;color:var(--dim)">/mo</span></div><div class="card-d">10K verifications/day<br>Batch API + analytics<br>Priority support</div></div>
+<div class="card"><div class="card-t">Enterprise</div><div style="font-size:20px;font-weight:700;color:var(--t);margin:6px 0">$499<span style="font-size:10px;color:var(--dim)">/mo</span></div><div class="card-d">Unlimited<br>SLA + on-prem<br>Audit logs</div></div>
+</div>
+<div style="font-size:10px;color:var(--dim);margin-top:14px">Additional: FinTech compliance licenses ($5K-50K/yr) · University site licenses ($1K/yr) · Consulting</div>
+</div>
+
+<!-- SLIDE 6: Market -->
+<div class="slide">
+<h2>Market <span>opportunity</span></h2>
+<p class="sub">Quantum computing software + financial compliance</p>
+<div class="grid2">
+<div>
+<div class="card" style="margin-bottom:10px"><div class="card-t">Quantum computing software</div><div style="font-size:18px;font-weight:700;color:var(--t);margin:4px 0">$905M → $2.5B</div><div class="card-d">18.5% CAGR to 2030. Every simulator uses IEEE 754.<br>Cuneicode is the only exact verification layer.</div></div>
+<div class="card"><div class="card-t">Broader QC market</div><div style="font-size:18px;font-weight:700;color:var(--g);margin:4px 0">$1.4B → $4.2B</div><div class="card-d">20.5% CAGR to 2030. Hardware scaling drives<br>demand for verification tooling.</div></div>
+</div>
+<div>
+<div class="card" style="margin-bottom:10px"><div class="card-t">PL startup funding</div><div style="font-size:18px;font-weight:700;color:var(--p);margin:4px 0">$79.4M in 10 yrs</div><div class="card-d">Deno: $25.9M. Bun: $7M → Anthropic acquisition.<br>Language companies get funded.</div></div>
+<div class="card"><div class="card-t">Addressable niche</div><div style="font-size:18px;font-weight:700;color:var(--t);margin:4px 0">$100M+</div><div class="card-d">QC verification + fintech compliance.<br>1% of QC software = $25M.</div></div>
+</div>
+</div>
+</div>
+
+<!-- SLIDE 7: Roadmap -->
+<div class="slide">
+<h2>Roadmap</h2>
+<div class="timeline">
+<div class="tl"><div class="tl-h">Now</div><div class="tl-d">npm publish<br>Launch site<br>HN post<br>3 beta users</div></div>
+<div class="tl"><div class="tl-h">Q2 2026</div><div class="tl-d">API on Fly.io<br>First revenue<br>10 customers<br>VS Code marketplace</div></div>
+<div class="tl"><div class="tl-h">Q3 2026</div><div class="tl-d">YC/seed raise<br>Hire runtime eng<br>libuv async I/O<br>WASM GC</div></div>
+<div class="tl"><div class="tl-h">Q4 2026</div><div class="tl-d">Enterprise pilots<br>Compliance reports<br>$100K ARR<br>3-person team</div></div>
+<div class="tl"><div class="tl-h">2027</div><div class="tl-d">Series A<br>QC partnerships<br>$1M ARR<br>Standard tool</div></div>
+</div>
+<div style="margin-top:20px;font-size:10px;color:var(--dim)">
+<strong style="color:#fff">Unfair advantage:</strong> Exact arithmetic as the default — not opt-in. Every other language offers exactness as a library. Cuneicode is the only language where the structural guarantee propagates through every subsystem automatically. This architectural decision cannot be replicated by adding a library to an existing language.
+</div>
+</div>
+
+<!-- SLIDE 8: Ask -->
+<div class="slide"><div class="center">
+<div style="font-size:48px;opacity:0.4;margin-bottom:16px">𒀭</div>
+<div class="big">Raising <span>$500K</span> seed</div>
+<div style="font-size:14px;color:var(--dim);margin-top:12px;max-width:500px;line-height:1.6">To hire a runtime engineer, launch the verification API,<br>and sign 10 enterprise customers in quantum + fintech.</div>
+<div style="display:flex;gap:16px;margin-top:28px;font-size:12px">
+<div><div style="color:var(--t);font-weight:700">Sin</div><div style="color:var(--dim);font-size:10px">sinchan@sinchancybersecurity.com</div></div>
+<div><div style="color:var(--g);font-weight:700">GitHub</div><div style="color:var(--dim);font-size:10px">github.com/sinchancybersecurity/cuneicode</div></div>
+<div><div style="color:var(--p);font-weight:700">Try it</div><div style="color:var(--dim);font-size:10px">npm install -g cuneicode && cune</div></div>
+</div>
+</div></div>
+
+</body></html>
